@@ -1,0 +1,33 @@
+---
+import Icon from './Icon.astro';
+import { getSite } from '../lib/data';
+import { waLink, waGeneralMessage } from '../lib/whatsapp';
+interface Props { title?: string; text?: string; waText?: string }
+const site = await getSite();
+const { title = t('cta.title', 'Tell us about the student.'), text = t('cta.text', 'Share a few details and our team will contact you to discuss the right next step. Your preferred time is a request; we confirm availability with you.'), waText } = Astro.props;
+const wa = waLink(site.contact.whatsapp?.e164, waText ?? waGeneralMessage());
+import { t } from '../lib/copy';
+---
+<section class="section section--tight cta-band">
+  <div class="container">
+    <div class="cta-inner frame" data-reveal>
+      <div>
+        <h2 class="brand-heading statement">{title}</h2>
+        <p class="lead">{text}</p>
+      </div>
+      <div class="cta-actions">
+        <a class="btn btn-primary" href="/book-a-demo/">{t("cta-band.book-a-demo-class", "Book a Demo Class")}</a>
+        <a class="btn btn-secondary" href="/book-a-consultation/">{t("cta-band.book-a-consultation", "Book a Consultation")}</a>
+        {wa && <a class="quiet-link" href={wa} rel="noopener"><Icon name="whatsapp" />{t("cta-band.message-us-on-whatsapp", "Message us on WhatsApp")}</a>}
+      </div>
+    </div>
+  </div>
+</section>
+<style>
+  .cta-inner { overflow: hidden; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 40px; align-items: center; padding: clamp(32px, 5vw, 64px); --edge-fill: linear-gradient(135deg, var(--surface-hi), var(--surface-lo)); --edge-glow: radial-gradient(420px circle at 100% 0%, rgba(var(--gold-rgb), 0.18), transparent 70%); }
+  .cta-inner h2 { margin-bottom: 18px; }
+  .cta-inner .lead { margin: 0; }
+  .cta-actions { position: relative; display: grid; gap: 12px; }
+  .cta-actions .quiet-link { justify-content: center; padding: 8px; }
+  @media (max-width: 860px) { .cta-inner { grid-template-columns: minmax(0, 1fr); } }
+</style>

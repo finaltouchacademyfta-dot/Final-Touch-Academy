@@ -1,0 +1,83 @@
+---
+import Icon from './Icon.astro';
+import { getProgrammes, getSite, getContactNumbers } from '../lib/data';
+import { waLink, waGeneralMessage } from '../lib/whatsapp';
+const [site, programmes] = await Promise.all([getSite(), getProgrammes()]);
+const wa = waLink(site.contact.whatsapp?.e164, waGeneralMessage());
+const extraNumbers = (await getContactNumbers()).filter((n) => !n.primary);
+const year = new Date().getFullYear();
+import { t } from '../lib/copy';
+---
+<footer class="site-footer">
+  <div class="container">
+    <div class="f-top">
+      <div class="f-brand">
+        <a href="/" aria-label={`${site.name}, home`}><img src="/images/fta-logo.png" width="363" height="296" alt="" loading="lazy" decoding="async" /></a>
+        <p class="f-motto brand-heading">{site.motto}</p>
+        <p class="muted small">{site.belief}</p>
+      </div>
+      <nav class="f-col" aria-label="Programmes">
+        <p class="f-h">{t("footer.programmes", "Programmes")}</p>
+        <ul>
+          {programmes.map((p) => <li><a href={`/programmes/${p.id}/`}>{p.data.menuLabel}</a></li>)}
+          <li><a href="/programmes/">{t("footer.programme-explorer", "Programme explorer")}</a></li>
+        </ul>
+      </nav>
+      <nav class="f-col" aria-label="Academy">
+        <p class="f-h">{t("footer.academy", "Academy")}</p>
+        <ul>
+          <li><a href="/approach/">{t("footer.our-approach", "Our Approach")}</a></li>
+          <li><a href="/mentors/">{t("footer.our-mentors", "Our Mentors")}</a></li>
+          <li><a href="/about/">{t("footer.about-fta", "About FTA")}</a></li>
+          <li><a href="/faqs/">{t("footer.faqs", "FAQs")}</a></li>
+          <li><a href="/book-a-demo/">{t("footer.book-a-demo", "Book a Demo")}</a></li>
+          <li><a href="/book-a-consultation/">{t("footer.book-a-consultation", "Book a Consultation")}</a></li>
+          <li><a href={site.portalUrl} rel="noopener">{t("footer.portal-login", "Portal Login")}</a></li>
+        </ul>
+      </nav>
+      <div class="f-col">
+        <p class="f-h">{t("footer.contact", "Contact")}</p>
+        <ul class="f-contact">
+          {wa && <li><a href={wa} rel="noopener"><Icon name="whatsapp" size={18} />WhatsApp {site.contact.whatsapp?.display}</a></li>}
+          {extraNumbers.map((n) => <li><a href={n.whatsapp ? waLink(n.e164, waGeneralMessage()) : `tel:${n.e164}`} rel="noopener"><Icon name={n.whatsapp ? 'whatsapp' : 'phone'} size={18} />{n.label}: {n.display}</a></li>)}
+          {site.contact.email && <li><a href={`mailto:${site.contact.email.address}`}><Icon name="mail" size={18} />{site.contact.email.address}</a></li>}
+          <li class="f-office"><Icon name="building" size={18} /><span>{site.contact.office.label}<br />{site.contact.office.lines.join(', ')}<span class="muted tiny f-online">{t("footer.teaching-is-online-the-office", "Teaching is online. The office is not a walk-in classroom.")}</span></span></li>
+        </ul>
+        {site.social.length > 0 && (
+          <ul class="f-social">{site.social.map((s) => <li><a href={s.url} rel="noopener">{s.label}</a></li>)}</ul>
+        )}
+      </div>
+    </div>
+    <div class="f-bottom">
+      <p class="tiny muted">© {year} {site.name}. All rights reserved.</p>
+      <ul class="f-legal">
+        <li><a href="/privacy-policy/">{t("footer.privacy-policy", "Privacy Policy")}</a></li>
+        <li><a href="/terms/">{t("footer.terms", "Terms")}</a></li>
+        <li><a href="/policies/">{t("footer.class-and-payment-policies", "Class and payment policies")}</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+<style>
+  .site-footer { border-top: 1px solid var(--line); background: linear-gradient(180deg, rgba(255, 244, 228, 0.02), rgba(0, 0, 0, 0.35)); padding: clamp(56px, 7vw, 88px) 0 calc(28px + var(--bar-space, 0px)); position: relative; overflow: hidden; }
+  .site-footer::before { content: ''; position: absolute; left: 50%; top: 0; width: min(900px, 90vw); height: 1px; transform: translateX(-50%); background: linear-gradient(90deg, transparent, var(--gold-line), transparent); }
+  .f-top { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1.3fr; gap: 40px; }
+  .f-brand img { height: 92px; width: auto; }
+  .f-motto { margin: 22px 0 8px; font-size: 1.08rem; color: var(--ivory); line-height: 1.4; max-width: 22ch; }
+  .f-h { margin: 6px 0 16px; font-size: 0.95rem; font-weight: 600; color: var(--ivory); }
+  .f-col ul { list-style: none; display: grid; gap: 10px; }
+  .f-col a { color: var(--text); font-size: 0.95rem; transition: color 0.2s; }
+  .f-col a:hover { color: var(--ivory); }
+  .f-contact li, .f-contact a { display: flex; gap: 10px; align-items: flex-start; }
+  .f-contact :global(svg) { color: var(--gold); flex: none; margin-top: 3px; }
+  .f-office { font-size: 0.95rem; color: var(--text); }
+  .f-online { display: block; margin-top: 6px; }
+  .f-social { display: flex !important; flex-wrap: wrap; gap: 14px !important; margin-top: 18px; }
+  .f-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--line); }
+  .f-bottom p { margin: 0; }
+  .f-legal { list-style: none; display: flex; flex-wrap: wrap; gap: 22px; }
+  .f-legal a { font-size: 0.85rem; color: var(--muted); }
+  .f-legal a:hover { color: var(--ivory); }
+  @media (max-width: 980px) { .f-top { grid-template-columns: repeat(2, minmax(0, 1fr)); } .f-brand { grid-column: 1 / -1; } }
+  @media (max-width: 560px) { .f-top { grid-template-columns: minmax(0, 1fr); } }
+</style>

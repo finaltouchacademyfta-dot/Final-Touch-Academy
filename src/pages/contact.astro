@@ -1,0 +1,63 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageIntro from '../components/PageIntro.astro';
+import WhatsAppComposer from '../components/WhatsAppComposer.astro';
+import Icon from '../components/Icon.astro';
+import { getSite, getContactNumbers } from '../lib/data';
+import { waLink, waGeneralMessage } from '../lib/whatsapp';
+const site = await getSite();
+const c = site.contact;
+const extraNumbers = (await getContactNumbers()).filter((n) => !n.primary);
+import { t } from '../lib/copy';
+---
+<BaseLayout title="Contact" description="Contact Final Touch Academy about one to one online mentorship: book a demo class or consultation, or message our team on WhatsApp." breadcrumbs={[{ label: 'Contact', href: '/contact/' }]}>
+  <PageIntro title="Contact us" lead="The quickest way to start is to tell us about the student. You can also message our team directly." />
+  <section class="section section--tight contact-page">
+    <div class="container contact-grid">
+      <div class="contact-routes">
+        <a class="route panel interactive" href="/book-a-demo/">
+          <h2>{t("page.contact.book-a-demo-class", "Book a Demo Class")}</h2>
+          <p>{t("page.contact.share-the-student-s-level", "Share the student's level, curriculum and subjects. We will check mentor availability and contact you to arrange a demo.")}</p>
+          <span class="text-link small">{t("page.contact.request-a-demo", "Request a demo")}</span>
+        </a>
+        <a class="route panel interactive" href="/book-a-consultation/">
+          <h2>{t("page.contact.book-a-consultation", "Book a Consultation")}</h2>
+          <p>{t("page.contact.talk-through-goals-challenges-fees", "Talk through goals, challenges, fees or suitable options with our team before choosing a programme.")}</p>
+          <span class="text-link small">{t("page.contact.request-a-consultation", "Request a consultation")}</span>
+        </a>
+        <div class="route-plain">
+          <h2 class="title">{t("page.contact.other-ways-to-reach-us", "Other ways to reach us")}</h2>
+          <ul class="contact-list">
+            {c.whatsapp && <li><Icon name="whatsapp" /><div><p class="cl-label">{t("page.contact.whatsapp", "WhatsApp")}</p><p>{c.whatsapp.display}</p></div></li>}
+            {extraNumbers.map((n) => (
+              <li><Icon name={n.whatsapp ? 'whatsapp' : 'phone'} /><div><p class="cl-label">{n.label}</p><p><a class="text-link" href={`tel:${n.e164}`}>{n.display}</a></p>{n.whatsapp && <p class="small"><a class="text-link" href={waLink(n.e164, waGeneralMessage())} rel="noopener">{t("page.contact.message-on-whatsapp", "Message on WhatsApp")}</a></p>}</div></li>
+            ))}
+            {c.email && <li><Icon name="mail" /><div><p class="cl-label">{t("page.contact.email", "Email")}</p><p><a class="text-link" href={`mailto:${c.email.address}`}>{c.email.address}</a></p></div></li>}
+            <li><Icon name="building" /><div><p class="cl-label">{c.office.label}</p><p>{c.office.lines.map((l, i) => <>{l}{i < c.office.lines.length - 1 && <br />}</>)}</p><p class="small muted">{t("page.contact.all-teaching-takes-place-online", "All teaching takes place online. The office handles administration and is not a walk-in classroom.")}</p></div></li>
+            {c.hours && <li><Icon name="clock" /><div><p class="cl-label">{t("page.contact.office-hours", "Office hours")}</p><p>{c.hours}</p></div></li>}
+            <li><Icon name="login" /><div><p class="cl-label">{t("page.contact.enrolled-families", "Enrolled families")}</p><p><a class="text-link" href={site.portalUrl} rel="noopener">{t("page.contact.portal-login", "Portal Login")}</a> {t("page.contact.at-my-finaltouch-academy", "at my.finaltouch.academy")}</p></div></li>
+          </ul>
+        </div>
+      </div>
+      <WhatsAppComposer />
+    </div>
+  </section>
+</BaseLayout>
+<style>
+  .contact-page { padding-top: 0; }
+  .contact-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(28px, 5vw, 64px); align-items: start; }
+  .contact-routes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .route { display: grid; gap: 10px; align-content: start; padding: 24px; }
+  .route h2 { font-size: 1.2rem; }
+  .route p { margin: 0; color: var(--muted); }
+  .route-plain { grid-column: 1 / -1; margin-top: 24px; }
+  .route-plain h2 { margin-bottom: 8px; }
+  .contact-list { list-style: none; display: grid; }
+  .contact-list li { display: flex; gap: 16px; padding: 18px 0; border-bottom: 1px solid var(--line); }
+  .contact-list :global(svg) { color: var(--gold); flex: none; margin-top: 2px; }
+  .contact-list p { margin: 0; }
+  .contact-list .small { margin-top: 6px; }
+  .cl-label { font-weight: 600; color: var(--ivory); margin-bottom: 2px !important; }
+  @media (max-width: 980px) { .contact-grid { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 600px) { .contact-routes { grid-template-columns: minmax(0, 1fr); } }
+</style>

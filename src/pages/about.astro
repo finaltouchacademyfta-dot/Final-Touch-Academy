@@ -1,0 +1,86 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageIntro from '../components/PageIntro.astro';
+import FounderMessage from '../components/FounderMessage.astro';
+import AmanahManifesto from '../components/AmanahManifesto.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { getSite, getProgrammes } from '../lib/data';
+const [site, programmes] = await Promise.all([getSite(), getProgrammes()]);
+import { t } from '../lib/copy';
+---
+<BaseLayout title="About FTA" description="Final Touch Academy is an online academic mentorship academy built on a simple conviction: every student deserves to be understood." breadcrumbs={[{ label: 'About FTA', href: '/about/' }]}>
+  <PageIntro title="About Final Touch Academy" lead={`Final Touch Academy is an online academic mentorship academy for students in Bangladesh and families abroad, led by its founder and CEO, ${site.founder.name}.`} />
+
+  <section class="section section--tight">
+    <div class="container beliefs">
+      <div class="belief">
+        <p class="belief-label">{t("page.about.our-motto", "Our motto")}</p>
+        <p class="brand-heading belief-text">{site.motto}</p>
+        <p>{t("page.about.students-arrive-with-different-strengths", "Students arrive with different strengths, learning gaps, confidence levels and goals. Teaching well starts with understanding which of these is true for the student in front of us.")}</p>
+      </div>
+      <div class="belief">
+        <p class="belief-label">{t("page.about.our-belief", "Our belief")}</p>
+        <p class="brand-heading belief-text">{site.belief}</p>
+        <p>{t("page.about.an-amanah-is-a-trust", "An Amanah is a trust placed in someone's care. Families trust us with a student's time, learning and hopes. We treat that responsibility seriously: careful preparation, honest communication and steady follow-up.")}</p>
+      </div>
+    </div>
+  </section>
+
+  <AmanahManifesto />
+
+  <section class="section section--alt">
+    <div class="container split">
+      <h2 class="brand-heading statement">{t("page.about.what-we-do", "What we do.")}</h2>
+      <div class="stack" style="--stack: 18px">
+        <p class="lead">{t("page.about.we-provide-personalised-academic-mentorship", "We provide personalised academic mentorship, mainly one to one and online, so a student can learn with a mentor chosen for their needs wherever they live.")}</p>
+        <p>{t("page.about.we-support-english-medium-students", "We support English Medium students taking Cambridge and Pearson Edexcel qualifications, students following the Bangladesh national curriculum in Bangla Medium or English Version, and learners preparing for IELTS, the SAT or wanting to speak English with more confidence.")}</p>
+        <ul class="about-list">
+          {programmes.map((p) => <li><a href={`/programmes/${p.id}/`}>{p.data.name}</a><span>{p.data.summary}</span></li>)}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container split">
+      <h2 class="brand-heading statement">{t("page.about.how-we-work", "How we work.")}</h2>
+      <div class="how-work">
+        <div><h3>{t("page.about.we-listen-first", "We listen first")}</h3><p>{t("page.about.before-suggesting-anything-we-learn", "Before suggesting anything, we learn about the student's curriculum, goals and difficulties, and what has already been tried.")}</p></div>
+        <div><h3>{t("page.about.we-match-carefully", "We match carefully")}</h3><p>{t("page.about.mentors-are-reviewed-before-they", "Mentors are reviewed before they teach, and each match considers suitability, availability and what we learn in the demo.")}</p></div>
+        <div><h3>{t("page.about.we-stay-involved", "We stay involved")}</h3><p>{t("page.about.management-follows-each-student-s", "Management follows each student's progress, and guardians are kept informed through agreed channels and the FTA portal where enabled.")}</p></div>
+        <div><h3>{t("page.about.we-are-honest-about-availability", "We are honest about availability")}</h3><p>{t("page.about.if-we-cannot-confirm-a", "If we cannot confirm a suitable mentor for a subject, we say so rather than promise a place.")}</p></div>
+      </div>
+    </div>
+  </section>
+
+  <FounderMessage />
+
+  <section class="section section--alt section--tight">
+    <div class="container split">
+      <h2 class="title">{t("page.about.online-teaching-with-an-administrative", "Online teaching, with an administrative office")}</h2>
+      <div class="stack" style="--stack: 12px">
+        <p>{t("page.about.classes-take-place-online-so", "Classes take place online, so students can learn from home in Bangladesh or abroad. Our administrative office is not a walk-in classroom.")}</p>
+        <p class="muted">{site.contact.office.label}: {site.contact.office.lines.join(', ')}</p>
+        <a class="text-link" href="/contact/">{t("page.about.contact-us", "Contact us")}</a>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</BaseLayout>
+<style>
+  .beliefs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(28px, 5vw, 72px); }
+  .belief { padding-top: 26px; border-top: 1px solid var(--gold-line); }
+  .belief-label { color: var(--gold); font-size: 0.9rem; margin-bottom: 14px; }
+  .belief-text { font-size: clamp(1.6rem, 2.8vw, 2.3rem); line-height: 1.2; color: var(--ivory); margin-bottom: 18px; }
+  .about-list { list-style: none; display: grid; margin-top: 10px; border-top: 1px solid var(--line); }
+  .about-list li { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .about-list a { color: var(--ivory); font-weight: 600; }
+  .about-list a:hover { color: var(--gold-soft); }
+  .about-list span { color: var(--muted); font-size: 0.95rem; }
+  .how-work { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(24px, 4vw, 48px); }
+  .how-work > div { padding: 22px 0; border-top: 1px solid var(--line); }
+  .how-work h3 { font-size: 1.08rem; margin-bottom: 8px; }
+  .how-work p { margin: 0; color: var(--muted); }
+  @media (max-width: 760px) { .beliefs, .how-work { grid-template-columns: minmax(0, 1fr); } .about-list li { grid-template-columns: minmax(0, 1fr); gap: 4px; } }
+</style>

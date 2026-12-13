@@ -1,0 +1,16 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { t } from '../lib/copy';
+---
+<BaseLayout title="Page not found" description="The page you were looking for could not be found." noIndex>
+  <section class="section">
+    <div class="container narrow stack" style="--stack: 20px">
+      <h1 class="brand-heading statement">{t("page.404.this-page-could-not-be", "This page could not be found.")}</h1>
+      <p class="lead">{t("page.404.the-link-may-be-out", "The link may be out of date, or the page may have moved.")}</p>
+      <div class="btn-row">
+        <a class="btn btn-secondary" href="/programmes/">{t("page.404.explore-programmes", "Explore Programmes")}</a>
+        <a class="btn btn-ghost" href="/">{t("page.404.go-to-the-homepage", "Go to the homepage")}</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

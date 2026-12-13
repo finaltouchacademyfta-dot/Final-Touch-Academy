@@ -1,0 +1,40 @@
+---
+import { getEntry, render } from 'astro:content';
+import Portrait from './Portrait.astro';
+import { getSite, getLeadership } from '../lib/data';
+const [site, leaders] = await Promise.all([getSite(), getLeadership()]);
+const founder = leaders.find((l) => l.id === 'founder')?.data;
+const entry = await getEntry('pages', 'founder-message');
+if (!entry) throw new Error('src/content/pages/founder-message.md is missing');
+const { Content } = await render(entry);
+const f = site.founder;
+import { t } from '../lib/copy';
+---
+<section class="section founder" id="founder" aria-labelledby="founder-title">
+  <div class="container founder-grid">
+    <div class="founder-side">
+      <div class="founder-portrait">
+        <Portrait photo={founder?.photo} alt={founder?.photoAlt} name={f.name} role={founder?.role ?? 'Founder & CEO'} />
+      </div>
+    </div>
+    <div class="founder-text">
+      <h2 class="title" id="founder-title">{t("founder-message.a-message-from-our-founder", "A message from our founder")}</h2>
+      <blockquote class="founder-quote"><Content /></blockquote>
+      <p class="founder-name"><strong>{f.name}</strong><span>{f.title}</span></p>
+    </div>
+  </div>
+</section>
+<style>
+  .founder { position: relative; overflow: hidden; }
+  .founder::before { content: ''; position: absolute; left: 8%; top: 50%; width: 520px; aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%); background: radial-gradient(closest-side, rgba(var(--gold-rgb), 0.1), transparent 70%); pointer-events: none; animation: breathe 16s ease-in-out infinite; }
+  .founder-grid { position: relative; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(36px, 6vw, 96px); align-items: center; }
+  .founder-portrait { width: 100%; max-width: 400px; }
+  .founder-text h2 { font-size: 1.1rem; color: var(--gold-soft); margin-bottom: 22px; }
+  .founder-quote { margin: 0; }
+  .founder-quote :global(p) { font-size: clamp(1.05rem, 1.35vw, 1.2rem); line-height: 1.72; color: var(--ivory); max-width: 60ch; }
+  .founder-quote :global(p:first-child) { font-size: clamp(1.2rem, 1.8vw, 1.45rem); line-height: 1.6; }
+  .founder-name { display: grid; gap: 4px; margin: 28px 0 0; padding-top: 22px; border-top: 1px solid var(--line); }
+  .founder-name strong { color: var(--ivory); font-weight: 600; }
+  .founder-name span { color: var(--muted); font-size: 0.95rem; }
+  @media (max-width: 860px) { .founder-grid { grid-template-columns: minmax(0, 1fr); } .founder::before { animation: none; } }
+</style>

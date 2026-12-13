@@ -1,0 +1,67 @@
+---
+/**
+ * Direct WhatsApp enquiry (function A in the brief). It only builds a
+ * click-to-chat link; the visitor reviews the message and presses Send.
+ * No personal details are added to the link.
+ */
+import Icon from './Icon.astro';
+import { getProgrammes, getSite } from '../lib/data';
+import { waDigits } from '../lib/whatsapp';
+const [programmes, site] = await Promise.all([getProgrammes(), getSite()]);
+const e164 = site.contact.whatsapp?.e164;
+import { t } from '../lib/copy';
+---
+{e164 && (
+  <form class="wa-composer panel" data-wa={waDigits(e164)} aria-labelledby="wac-title">
+    <h2 class="title" id="wac-title">{t("whats-app-composer.message-us-on-whatsapp", "Message us on WhatsApp")}</h2>
+    <p class="muted small">{t("whats-app-composer.choose-a-programme-and-if", "Choose a programme and, if you like, a subject. WhatsApp opens with a short message that you can edit. Nothing is sent until you press Send in WhatsApp.")}</p>
+    <div class="wac-fields">
+      <div class="field">
+        <label for="wac-programme">{t("whats-app-composer.programme", "Programme")}</label>
+        <select class="select" id="wac-programme" name="programme">
+          <option value="">{t("whats-app-composer.general-enquiry", "General enquiry")}</option>
+          {programmes.map((p) => <option value={p.data.name}>{p.data.name}</option>)}
+        </select>
+      </div>
+      <div class="field">
+        <label for="wac-subject">{t("whats-app-composer.subject-or-level", "Subject or level")} <span class="opt">{t("whats-app-composer.optional", "(optional)")}</span></label>
+        <input class="input" id="wac-subject" name="subject" maxlength="80" autocomplete="off" placeholder="For example, IGCSE Physics" />
+      </div>
+    </div>
+    <div class="field">
+      <span class="label" id="wac-preview-label">{t("whats-app-composer.message-preview", "Message preview")}</span>
+      <p class="wac-preview" id="wac-preview" aria-labelledby="wac-preview-label" aria-live="polite"></p>
+    </div>
+    <a class="btn btn-secondary" id="wac-open" href={`https://wa.me/${waDigits(e164)}`} rel="noopener"><Icon name="whatsapp" />{t("whats-app-composer.open-whatsapp", "Open WhatsApp")}</a>
+  </form>
+)}
+<style>
+  .wa-composer { display: grid; gap: 18px; padding: clamp(22px, 3.5vw, 34px); }
+  .wa-composer p { margin: 0; }
+  .wac-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .wac-preview { padding: 14px 16px; border-radius: var(--r-s); background: var(--well); border: 1px dashed var(--line-2); color: var(--text); font-size: 0.95rem; line-height: 1.55; }
+  .wa-composer .btn { justify-self: start; }
+  @media (max-width: 600px) { .wac-fields { grid-template-columns: minmax(0, 1fr); } }
+</style>
+<script>
+  const form = document.querySelector<HTMLFormElement>('.wa-composer');
+  if (form) {
+    const digits = form.dataset.wa!;
+    const prog = form.querySelector<HTMLSelectElement>('#wac-programme')!;
+    const subj = form.querySelector<HTMLInputElement>('#wac-subject')!;
+    const preview = form.querySelector<HTMLElement>('#wac-preview')!;
+    const open = form.querySelector<HTMLAnchorElement>('#wac-open')!;
+    const build = () => {
+      const p = prog.value; const s = subj.value.trim().replace(/\s+/g, ' ');
+      const about = [s, p].filter(Boolean).join(', ');
+      const text = about
+        ? `Assalamu alaikum, Final Touch Academy. I would like to know about ${about} mentorship. Could you tell me about mentor availability?`
+        : 'Assalamu alaikum, Final Touch Academy. I would like to know more about one to one mentorship for a student.';
+      preview.textContent = text;
+      open.href = `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
+    };
+    form.addEventListener('input', build);
+    form.addEventListener('submit', (e) => { e.preventDefault(); open.click(); });
+    build();
+  }
+</script>

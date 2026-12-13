@@ -1,0 +1,24 @@
+---
+import Icon from './Icon.astro';
+import { getApproach } from '../lib/data';
+const { benefits } = await getApproach();
+import { t } from '../lib/copy';
+---
+<ul class="benefits">
+  {benefits.map((b) => (
+    <li data-reveal>
+      <Icon name={b.icon} size={26} class="b-icon" />
+      <h3>{b.title}</h3>
+      <p>{b.text}</p>
+    </li>
+  ))}
+</ul>
+<style>
+  .benefits { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: clamp(28px, 4vw, 56px); }
+  .benefits li { padding: 28px 0 30px; border-top: 1px solid var(--line); }
+  .benefits :global(.b-icon) { color: var(--gold); margin-bottom: 16px; }
+  .benefits h3 { font-size: 1.08rem; margin-bottom: 8px; }
+  .benefits p { margin: 0; color: var(--muted); font-size: 0.97rem; line-height: 1.6; }
+  @media (max-width: 900px) { .benefits { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .benefits { grid-template-columns: minmax(0, 1fr); } }
+</style>

@@ -1,0 +1,41 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageIntro from '../components/PageIntro.astro';
+import FaqList from '../components/FaqList.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { getFaqs } from '../lib/data';
+const { all, groups } = await getFaqs();
+const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+const schema = [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: all.map((f) => ({ '@type': 'Question', name: f.data.q, acceptedAnswer: { '@type': 'Answer', text: f.data.a } })) }];
+import { t } from '../lib/copy';
+---
+<BaseLayout title="FAQs" description="Answers to common questions about one to one mentorship, demo classes, class arrangements, fees, scholarships and the FTA portal." breadcrumbs={[{ label: 'FAQs', href: '/faqs/' }]} schema={schema}>
+  <PageIntro title="Frequently asked questions" lead="Clear answers about how mentorship, classes, fees and the portal work. If your question is not here, ask us directly." />
+  <section class="section section--tight faq-page">
+    <div class="container faq-grid">
+      <nav class="faq-nav" aria-label="FAQ topics">
+        <ul>{groups.map((g) => <li><a href={`#${slugify(g.name)}`}>{g.name}</a></li>)}</ul>
+      </nav>
+      <div class="faq-groups">
+        {groups.map((g) => (
+          <section aria-labelledby={slugify(g.name)} class="faq-group">
+            <h2 class="title" id={slugify(g.name)}>{g.name}</h2>
+            <FaqList items={g.items.map((f) => ({ q: f.data.q, a: f.data.a, id: f.id }))} />
+          </section>
+        ))}
+      </div>
+    </div>
+  </section>
+  <CtaBand title="Still have a question?" text="Book a consultation to talk through the student's needs, or message our team on WhatsApp." />
+</BaseLayout>
+<style>
+  .faq-page { padding-top: 0; }
+  .faq-grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); gap: clamp(28px, 5vw, 72px); align-items: start; }
+  .faq-nav { position: sticky; top: calc(var(--header-h) + 24px); }
+  .faq-nav ul { list-style: none; display: grid; gap: 4px; border-left: 1px solid var(--line-2); }
+  .faq-nav a { display: block; padding: 8px 0 8px 18px; color: var(--muted); margin-left: -1px; border-left: 1px solid transparent; transition: color 0.2s, border-color 0.2s; }
+  .faq-nav a:hover { color: var(--ivory); border-left-color: var(--gold); }
+  .faq-groups { display: grid; gap: clamp(40px, 5vw, 64px); }
+  .faq-group h2 { margin-bottom: 14px; scroll-margin-top: calc(var(--header-h) + 24px); }
+  @media (max-width: 860px) { .faq-grid { grid-template-columns: minmax(0, 1fr); } .faq-nav { position: static; } .faq-nav ul { display: flex; flex-wrap: wrap; gap: 8px; border: 0; } .faq-nav a { padding: 8px 14px; border: 1px solid var(--line-2); border-radius: 999px; margin: 0; } }
+</style>

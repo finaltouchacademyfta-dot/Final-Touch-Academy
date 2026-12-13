@@ -1,0 +1,87 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageIntro from '../components/PageIntro.astro';
+import MentorCriteria from '../components/MentorCriteria.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Icon from '../components/Icon.astro';
+import { getMentors, getSubjects } from '../lib/data';
+const [mentors, subjects] = await Promise.all([getMentors(), getSubjects()]);
+const subjectName = (id: string) => subjects.find((s) => s.id === id)?.data.name ?? id;
+import { t } from '../lib/copy';
+---
+<BaseLayout title="Our Mentors" description="How Final Touch Academy selects mentors and matches each student with a suitable mentor, based on needs, availability and demo feedback." breadcrumbs={[{ label: 'Our Mentors', href: '/mentors/' }]}>
+  <PageIntro title="Our mentors" lead="We choose mentors for the depth of their subject knowledge and for their ability to help a particular student understand.">
+    <div class="btn-row"><a class="btn btn-primary" href="/book-a-demo/">{t("page.mentors.find-a-mentor-for-your", "Find a Mentor for Your Needs")}</a></div>
+  </PageIntro>
+
+  <section class="section section--alt">
+    <div class="container">
+      <div class="section-head">
+        <h2 class="brand-heading statement">{t("page.mentors.how-we-select-mentors", "How we select mentors.")}</h2>
+        <p class="lead">{t("page.mentors.before-a-mentor-teaches-with", "Before a mentor teaches with FTA, our team reviews them against eight considerations, and keeps reviewing them through feedback.")}</p>
+      </div>
+      <MentorCriteria />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container split">
+      <h2 class="brand-heading statement">{t("page.mentors.how-matching-works", "How matching works.")}</h2>
+      <div class="match">
+        <ol class="match-steps">
+          <li><h3>{t("page.mentors.understanding-the-student", "Understanding the student")}</h3><p>{t("page.mentors.we-start-from-what-you", "We start from what you tell us: curriculum, level, subjects, difficulties, schedule and any preferences about the mentor.")}</p></li>
+          <li><h3>{t("page.mentors.suitability-and-availability", "Suitability and availability")}</h3><p>{t("page.mentors.we-look-for-a-mentor", "We look for a mentor who suits those needs and has time at hours that work for the student's time zone.")}</p></li>
+          <li><h3>{t("page.mentors.the-demo-class", "The demo class")}</h3><p>{t("page.mentors.the-demo-shows-how-the", "The demo shows how the student responds to the mentor's teaching. We share feedback and confirm the match with you.")}</p></li>
+        </ol>
+        <p class="match-note"><Icon name="info" size={20} /><span>{t("page.mentors.matching-depends-on-suitability-availability", "Matching depends on suitability, availability and demo feedback, so we cannot promise a specific mentor or time before we have spoken. If a match is not right later, tell us and we will review it.")}</span></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--alt" aria-labelledby="profiles">
+    <div class="container">
+      <h2 class="title" id="profiles">{t("page.mentors.mentor-profiles", "Mentor profiles")}</h2>
+      {mentors.length > 0 ? (
+        <ul class="mentor-grid">
+          {mentors.map((m) => (
+            <li class="mentor panel interactive zoom-host">
+              {m.data.photo && <div class="m-photo"><img src={m.data.photo} alt={`${m.data.name}`} width="400" height="400" loading="lazy" decoding="async" /></div>}
+              <div class="m-body">
+                <h3>{m.data.name}</h3>
+                <p class="small gold">{m.data.subjects.map((s) => subjectName(s.id)).join(', ')}</p>
+                {m.data.levels.length > 0 && <p class="small muted">{m.data.levels.join(', ')}</p>}
+                <p>{m.data.introduction}</p>
+                {m.data.qualifications.length > 0 && <ul class="tick-list small">{m.data.qualifications.map((q) => <li>{q}</li>)}</ul>}
+                {m.data.video && <a class="text-link small" href={m.data.video} rel="noopener">{t("page.mentors.watch-a-demonstration", "Watch a demonstration")}</a>}
+              </div>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <div class="no-profiles">
+          <p>{t("page.mentors.we-publish-a-mentor-s", "We publish a mentor's profile only after the mentor has approved it and our team has verified the details it contains. Profiles will appear here as they are approved.")}</p>
+          <p class="muted">{t("page.mentors.until-then-we-introduce-a", "Until then, we introduce a suitable mentor to you directly, once we understand the student's needs.")}</p>
+        </div>
+      )}
+    </div>
+  </section>
+
+  <CtaBand title="Find a mentor for your needs." text="Tell us about the student and what they need. We will suggest a suitable mentor and arrange a demo where one is available." />
+</BaseLayout>
+<style>
+  .match-steps { list-style: none; counter-reset: m; display: grid; }
+  .match-steps li { counter-increment: m; position: relative; padding: 20px 0 20px 52px; border-top: 1px solid var(--line); }
+  .match-steps li::before { content: counter(m, decimal-leading-zero); position: absolute; left: 0; top: 21px; font-family: var(--font-brand); color: var(--gold); }
+  .match-steps h3 { font-size: 1.08rem; margin-bottom: 6px; }
+  .match-steps p { margin: 0; color: var(--muted); }
+  .match-note { display: flex; gap: 12px; margin: 24px 0 0; padding: 16px 18px; border: 1px solid var(--gold-hair); border-radius: var(--r-s); background: rgba(var(--gold-rgb), 0.04); }
+  .match-note :global(svg) { color: var(--gold); flex: none; margin-top: 2px; }
+  .mentor-grid { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; margin-top: 28px; }
+  .mentor { overflow: hidden; }
+  .m-photo { overflow: hidden; aspect-ratio: 1; }
+  .m-photo img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.9s var(--ease); }
+  .mentor:hover .m-photo img { transform: scale(1.04); }
+  .m-body { padding: 20px 22px 24px; display: grid; gap: 6px; }
+  .m-body h3 { font-size: 1.15rem; }
+  .no-profiles { max-width: 64ch; margin-top: 18px; padding-top: 22px; border-top: 1px solid var(--line); }
+</style>

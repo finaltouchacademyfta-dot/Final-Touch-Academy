@@ -1,0 +1,63 @@
+---
+/**
+ * The Amanah Scroll Manifesto, as on the academy's earlier site: words light
+ * up from dim to ivory as the visitor scrolls, key words in gold. The full
+ * text is real, readable text: without JavaScript or with reduced motion it
+ * is shown fully lit.
+ */
+const raw = t('manifesto.text', 'Education is an *Amanah.* We do not merely teach syllabi; we sculpt *disciplined minds,* ignite *uncompromising intellect,* and prepare every student for triumph in *Dunya* and *Akhirah.*');
+let inKey = false;
+const words = raw.split(/\s+/).map((tok) => {
+  let t = tok;
+  if (t.startsWith('*')) { inKey = true; t = t.slice(1); }
+  const key = inKey;
+  if (t.endsWith('*')) { inKey = false; t = t.slice(0, -1); }
+  return { t, key };
+});
+import { t } from '../lib/copy';
+---
+<section class="manifesto" id="amanah" aria-labelledby="amanah-label">
+  <div class="container mani-inner">
+    <h2 class="ornament mani-label" id="amanah-label">{t("amanah-manifesto.the-amanah-scroll-manifesto", "The Amanah Scroll Manifesto")}</h2>
+    <p class="mani-text brand-heading" data-manifesto>
+      {words.map((w, i) => <><span class={`mw${w.key ? ' key' : ''} lit`}>{w.t}</span>{i < words.length - 1 ? ' ' : ''}</>)}
+    </p>
+    <div class="mani-meter" aria-hidden="true"><i></i></div>
+  </div>
+</section>
+<style>
+  .manifesto { position: relative; overflow: hidden; padding: clamp(88px, 12vw, 168px) 0; text-align: center; background: radial-gradient(55% 70% at 50% 50%, rgba(var(--amber), 0.09), transparent 72%); border-block: 1px solid var(--gold-hair); }
+  .mani-inner { position: relative; }
+  .mani-label { justify-content: center; font-family: var(--font-sans); font-size: 0.95rem; font-weight: 500; color: var(--gold-soft); margin: 0 auto; }
+  .mani-text { max-width: 1040px; margin: 34px auto 0; font-size: calc(clamp(1.75rem, 4vw, 3.3rem) * var(--k-headings, 1)); line-height: 1.32; font-weight: 500; color: var(--ivory); text-wrap: balance; }
+  .mw { transition: color 0.45s var(--ease), text-shadow 0.45s var(--ease); }
+  .mw.key { background: var(--foil); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  :global(html.mani-ready) .mw:not(.lit) { color: rgba(241, 234, 219, 0.16); }
+  :global(html.mani-ready) .mw.key:not(.lit) { background: none; color: rgba(var(--gold-rgb), 0.22); }
+  .mw.lit { text-shadow: 0 2px 18px rgba(0, 0, 0, 0.6); }
+  .mani-meter { position: relative; width: min(320px, 70%); height: 1px; margin: 44px auto 0; background: var(--line-2); overflow: hidden; }
+  .mani-meter i { position: absolute; inset: 0; background: linear-gradient(90deg, #a77a35, #e7c98a, #cfa45c); transform-origin: left; transform: scaleX(var(--mp, 1)); }
+  @media (prefers-reduced-motion: reduce) { .mani-meter { display: none; } }
+</style>
+<script>
+  const el = document.querySelector<HTMLElement>('[data-manifesto]');
+  if (el && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const words = Array.from(el.querySelectorAll<HTMLElement>('.mw'));
+    const meter = el.parentElement?.querySelector<HTMLElement>('.mani-meter');
+    let raf = 0;
+    const section = el.closest<HTMLElement>('.manifesto');
+    const update = () => {
+      raf = 0;
+      if (section?.dataset.driven === 'motion') return; // pinned and lit by motion.ts on large screens
+      const r = el.getBoundingClientRect(); const vh = window.innerHeight;
+      const p = Math.min(1, Math.max(0, (vh * 0.85 - r.top) / (vh * 0.2 + r.height)));
+      const n = p >= 0.98 ? words.length : Math.floor(p * words.length);
+      words.forEach((w, i) => w.classList.toggle('lit', i < n));
+      meter?.style.setProperty('--mp', p.toFixed(3));
+    };
+    document.documentElement.classList.add('mani-ready');
+    update();
+    window.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(update); }, { passive: true });
+    window.addEventListener('resize', () => { if (!raf) raf = requestAnimationFrame(update); });
+  }
+</script>

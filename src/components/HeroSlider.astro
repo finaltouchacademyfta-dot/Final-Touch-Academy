@@ -1,0 +1,291 @@
+---
+/**
+ * Homepage hero slider. Slide 1 carries the page's only h1 and is the
+ * whole hero without JavaScript. Rotation is slow (8 s), pauses on hover
+ * and focus, has a visible pause control, and is off on phones and for
+ * reduced motion.
+ */
+import HeroArt from './HeroArt.astro';
+import Portrait from './Portrait.astro';
+import Plate from './Plate.astro';
+import Icon from './Icon.astro';
+import { getSite, getLeadership, getTheme } from '../lib/data';
+import { t } from '../lib/copy';
+import { waLink, waGeneralMessage } from '../lib/whatsapp';
+
+const [site, leaders, theme] = await Promise.all([getSite(), getLeadership(), getTheme()]);
+const wa = waLink(site.contact.whatsapp?.e164, waGeneralMessage());
+const titles = [t('hero-slider.tab-1', 'Understood'), t('hero-slider.tab-2', 'Amanah'), t('hero-slider.tab-3', 'Founder'), t('hero-slider.tab-4', 'Programmes')];
+const founder = leaders.find((l) => l.id === 'founder')?.data;
+const curricula = [
+  { plate: 'grid', label: t("hero-slider.cambridge-pearson-edexcel", "Cambridge & Pearson Edexcel"), href: '/programmes/cambridge-edexcel/' },
+  { plate: 'lines-dual', label: t("hero-slider.bangla-medium-english-version", "Bangla Medium & English Version"), href: '/programmes/bangla-medium/' },
+  { plate: 'ring', label: t("hero-slider.ielts-sat", "IELTS & SAT"), href: '/programmes/ielts/' },
+  { plate: 'wave', label: t("hero-slider.spoken-english", "Spoken English"), href: '/programmes/spoken-english/' },
+];
+---
+<section class="hero-slider" data-slider data-autoplay={theme.motion.heroAutoplay ? '8000' : '0'} data-tilt-zone aria-roledescription="carousel" aria-label="Welcome to Final Touch Academy">
+  <div class="hs-bg" aria-hidden="true">
+    <div class="hs-aura"></div>
+    <div class="hs-ring"><i></i></div>
+    <div class="hs-beam"></div>
+    <div class="hs-vignette"></div>
+  </div>
+  <div class="hs-viewport" data-live aria-live="off" data-swipe>
+    <div class="hs-slide is-active" data-slide role="group" aria-roledescription="slide" aria-label={`1 of 4: ${titles[0]}`}>
+      <div class="container hs-grid">
+        <div class="hs-copy">
+          <p class="ornament">{t("hero-slider.personalised-online-academic-mentorship", "Personalised online academic mentorship")}</p>
+          <h1 class="brand-heading hs-title hs-title--xl">{t("hero-slider.every-student-deserves-to-be", "Every student deserves to be understood.")}</h1>
+          <p class="lead">{t("hero-slider.personalised-one-to-one-mentorship", "Personalised one to one mentorship that strengthens foundations, builds confidence and helps students prepare for their next academic step.")}</p>
+          <p class="hs-line">{t("hero-slider.cambridge-edexcel-bangla-medium-english", "Cambridge & Edexcel · Bangla Medium & English Version · IELTS · SAT · Spoken English")}</p>
+          <div class="btn-row">
+            <a class="btn btn-primary" href="/book-a-demo/">{t("hero-slider.book-a-demo-class", "Book a Demo Class")}</a>
+            <a class="btn btn-secondary" href="/programmes/">{t("hero-slider.explore-programmes", "Explore Programmes")}</a>
+          </div>
+          <p class="hs-quiet">
+            <a class="quiet-link" href="/book-a-consultation/"><Icon name="calendar" />{t("hero-slider.book-a-consultation", "Book a consultation")}</a>
+            {wa && <a class="quiet-link" href={wa} rel="noopener"><Icon name="whatsapp" />{t("hero-slider.message-us-on-whatsapp", "Message us on WhatsApp")}</a>}
+          </p>
+        </div>
+        <div class="hs-visual"><HeroArt /></div>
+      </div>
+    </div>
+
+    <div class="hs-slide" data-slide role="group" aria-roledescription="slide" aria-label={`2 of 4: ${titles[1]}`}>
+      <div class="container hs-grid">
+        <div class="hs-copy">
+          <p class="ornament">{t("hero-slider.our-belief", "Our belief")}</p>
+          <h2 class="brand-heading hs-title">{t("hero-slider.education-is-an", "Education is an")} <span class="foil">{t("hero-slider.amanah", "Amanah.")}</span></h2>
+          <p class="lead hs-gold-lead">{t("hero-slider.we-build-minds-for-the", "We build minds for the success of Dunya and Akhirah.")}</p>
+          <p>{t("hero-slider.families-trust-us-with-a", "Families trust us with a student's time, learning and hopes. We carry that trust through careful teaching, honest communication and steady follow-up.")}</p>
+          <div class="btn-row"><a class="btn btn-secondary" href="/about/#amanah">{t("hero-slider.read-about-our-belief", "Read about our belief")}</a></div>
+        </div>
+        <div class="hs-visual s3d">
+          <div class="s3d-world hs-trust-world" data-tilt>
+          <span class="hs-sheet hs-sheet--back" style="--z: -150px"></span>
+          <span class="hs-sheet hs-sheet--mid" style="--z: -75px"></span>
+          <div class="hs-trust edge edge--inner" style="--z: 0px">
+          <p class="ht-title">{t("hero-slider.what-this-trust-means", "What this trust means")}</p>
+          <ol class="ht-list">
+            <li><span class="ht-num brand-heading foil">I</span><div><p class="ht-name">{t("hero-slider.careful-teaching", "Careful teaching")}</p><p class="ht-text">{t("hero-slider.every-lesson-starts-from-what", "Every lesson starts from what the student needs to understand next.")}</p></div></li>
+            <li><span class="ht-num brand-heading foil">{t("hero-slider.ii", "II")}</span><div><p class="ht-name">{t("hero-slider.honest-communication", "Honest communication")}</p><p class="ht-text">{t("hero-slider.guardians-hear-how-the-student", "Guardians hear how the student is really doing, clearly and on time.")}</p></div></li>
+            <li><span class="ht-num brand-heading foil">{t("hero-slider.iii", "III")}</span><div><p class="ht-name">{t("hero-slider.steady-follow-up", "Steady follow-up")}</p><p class="ht-text">{t("hero-slider.progress-is-reviewed-regularly-and", "Progress is reviewed regularly, and plans change when they need to.")}</p></div></li>
+          </ol>
+          </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hs-slide" data-slide role="group" aria-roledescription="slide" aria-label={`3 of 4: ${titles[2]}`}>
+      <div class="container hs-grid">
+        <div class="hs-copy">
+          <p class="ornament">{t("hero-slider.our-founder", "Our founder")}</p>
+          <h2 class="brand-heading hs-title">{t("hero-slider.mentorship-that-begins-with-understanding", "Mentorship that begins with understanding.")}</h2>
+          <p class="lead">{t('hero-slider.founder-lead', 'Meet {name}, {role}, and read his message to families.', { name: founder?.name ?? 'our founder', role: founder?.role ?? 'Founder & CEO' })}</p>
+          <div class="btn-row"><a class="btn btn-secondary" href="#leadership">{t("hero-slider.meet-our-founder", "Meet our founder")}</a></div>
+        </div>
+        <div class="hs-visual s3d">
+          <div class="s3d-world hs-founder" data-tilt>
+            {founder && (
+              <div class="hs-founder-card edge edge--inner" style="--z: 0px">
+                <Portrait photo={founder.photo} alt={founder.photoAlt} name={founder.name} role={founder.role} />
+              </div>
+            )}
+            {founder && (
+              <div class="hs-founder-note glass rim" style="--z: 90px" aria-hidden="true">
+                <p class="hs-leader-name">{founder.name}</p>
+                <p class="hs-leader-role">{founder.role}</p>
+                {founder.quote && <p class="hs-founder-quote">{founder.quote}</p>}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hs-slide" data-slide role="group" aria-roledescription="slide" aria-label={`4 of 4: ${titles[3]}`}>
+      <div class="container hs-grid">
+        <div class="hs-copy">
+          <p class="ornament">{t("hero-slider.programmes", "Programmes")}</p>
+          <h2 class="brand-heading hs-title">{t("hero-slider.from-primary-school-to-a", "From primary school to A Level, IELTS and SAT.")}</h2>
+          <p class="lead">{t("hero-slider.international-and-national-curricula-test", "International and national curricula, test preparation and spoken English, taught one to one, online.")}</p>
+          <div class="btn-row">
+            <a class="btn btn-primary" href="/programmes/">{t("hero-slider.explore-programmes-2", "Explore Programmes")}</a>
+            <a class="btn btn-secondary" href="/book-a-demo/">{t("hero-slider.book-a-demo-class-2", "Book a Demo Class")}</a>
+          </div>
+        </div>
+        <div class="hs-visual s3d">
+          <div class="s3d-world hs-mosaic" data-tilt>
+          {curricula.map((c, i) => (
+            <a class="hs-tile edge zoom-host" href={c.href} style={`--z: ${[0, 70, 35, 105][i]}px`}>
+              <Plate type={c.plate} />
+              <span>{c.label}</span>
+            </a>
+          ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container hs-controls" data-controls>
+    <ol class="hs-tabs">
+      {titles.map((t, i) => (
+        <li><button class={`hs-tab${i === 0 ? ' is-active' : ''}`} type="button" data-dot aria-current={i === 0 ? 'true' : 'false'} aria-label={`Show slide ${i + 1}: ${t}`}>
+          <span class="hs-tab-num">{String(i + 1).padStart(2, '0')}</span><span class="hs-tab-name">{t}</span><span class="hs-tab-bar" aria-hidden="true"></span>
+        </button></li>
+      ))}
+    </ol>
+    <div class="hs-buttons">
+      <button class="hs-btn is-playing" type="button" data-pause aria-label="Pause slideshow">
+        <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12" /></svg>
+        <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" /></svg>
+      </button>
+      <button class="hs-btn" type="button" data-prev aria-label="Previous slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6" /></svg></button>
+      <button class="hs-btn" type="button" data-next aria-label="Next slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6" /></svg></button>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero-slider { position: relative; overflow: hidden; isolation: isolate; padding: clamp(18px, 2.6vw, 36px) 0 22px; --interval: 8s; }
+
+  /* ---------- Light: a warm aura, one soft beam from above, a vignette ---------- */
+  .hs-bg { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+  .hs-aura { position: absolute; inset: -18% -12%; background:
+      radial-gradient(34% 40% at 73% 47%, rgba(var(--gold-rgb), 0.2), rgba(var(--gold-rgb), 0.06) 55%, transparent 75%),
+      radial-gradient(24% 28% at 14% 18%, rgba(var(--gold-rgb), 0.07), transparent 70%); }
+  .hs-beam { position: absolute; top: -30%; left: 30%; width: 90%; height: 140%;
+    background: conic-gradient(from 156deg at 50% 0%, transparent 0deg, rgba(240, 214, 160, 0.02) 10deg, rgba(240, 214, 160, 0.055) 24deg, rgba(240, 214, 160, 0.02) 38deg, transparent 48deg);
+    -webkit-mask: radial-gradient(70% 80% at 50% 0%, #000 30%, transparent 85%); mask: radial-gradient(70% 80% at 50% 0%, #000 30%, transparent 85%); }
+  .hs-vignette { position: absolute; inset: 0; background: radial-gradient(125% 100% at 58% 42%, transparent 52%, rgba(0, 0, 0, 0.62)), linear-gradient(180deg, transparent 78%, var(--bg)); }
+  /* A ring of golden light behind the floating cards (motion.ts paints a living version over it on desktops). */
+  .hs-ring { position: absolute; left: 72%; top: 46%; width: min(880px, 62vw); aspect-ratio: 1; transform: translate(-50%, -50%) scaleY(0.78); pointer-events: none; transition: opacity 1.2s var(--ease); }
+  .hs-ring i { position: absolute; inset: 0; border-radius: 50%; filter: blur(5px);
+    background: radial-gradient(closest-side, transparent 80%, rgba(var(--amber), 0.1) 85%, rgba(250, 214, 150, 0.5) 90.5%, rgba(var(--amber), 0.34) 93%, rgba(130, 55, 15, 0.16) 97%, transparent 100%);
+    -webkit-mask: conic-gradient(from 210deg, #000, rgba(0, 0, 0, 0.25) 110deg, rgba(0, 0, 0, 0.55) 200deg, #000 300deg, #000 360deg); mask: conic-gradient(from 210deg, #000, rgba(0, 0, 0, 0.25) 110deg, rgba(0, 0, 0, 0.55) 200deg, #000 300deg, #000 360deg); }
+  .hs-ring::after { content: ''; position: absolute; inset: -12%; border-radius: 50%; background: radial-gradient(closest-side, transparent 62%, rgba(var(--amber), 0.1) 74%, transparent 92%); }
+  .hero-slider.has-gl .hs-ring { opacity: 0; }
+  :global(.hs-gl) { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  @media (min-width: 761px) and (prefers-reduced-motion: no-preference) { .hs-ring i { animation: hs-ring-turn 38s linear infinite; } }
+  @keyframes hs-ring-turn { to { rotate: 360deg; } }
+  @media (min-width: 761px) and (prefers-reduced-motion: no-preference) {
+    .hs-aura { animation: hs-drift 30s ease-in-out infinite alternate; }
+  }
+  @keyframes hs-drift { to { transform: translate3d(-3%, 2%, 0); } }
+
+  /* ---------- Slides ---------- */
+  .hs-viewport { position: relative; display: grid; }
+  .hs-slide { grid-area: 1 / 1; min-width: 0; }
+  :global(html.js) .hero-slider .hs-slide { visibility: hidden; opacity: 0; transition: opacity 0.9s var(--ease), visibility 0s linear 1.1s; }
+  :global(html.js) .hero-slider .hs-slide.is-active { visibility: visible; opacity: 1; transition: opacity 0.9s var(--ease); }
+  :global(html:not(.js)) .hero-slider .hs-slide:not(:first-child), :global(html:not(.js)) .hs-controls { display: none; }
+
+  /* Copy rises in line by line; the visual swings in from depth. */
+  .hs-slide .hs-copy > * { transition: transform 1.1s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.9s var(--ease); }
+  .hs-slide .hs-visual { transition: transform 1.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 1s var(--ease); }
+  :global(html.js) .hs-slide:not(.is-active) .hs-copy > * { transform: translateY(22px); opacity: 0; }
+  :global(html.js) .hs-slide:not(.is-active) .hs-visual { transform: perspective(1400px) translate3d(80px, 0, -220px) rotateY(-22deg); opacity: 0; }
+  .hs-slide.is-active .hs-copy > *:nth-child(2) { transition-delay: 0.07s; }
+  .hs-slide.is-active .hs-copy > *:nth-child(3) { transition-delay: 0.14s; }
+  .hs-slide.is-active .hs-copy > *:nth-child(4) { transition-delay: 0.21s; }
+  .hs-slide.is-active .hs-copy > *:nth-child(n + 5) { transition-delay: 0.28s; }
+  .hs-slide.is-active .hs-visual { transition-delay: 0.08s; }
+
+  .hs-grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(32px, 6vw, 88px); align-items: center; min-height: min(640px, 72vh); }
+  .hs-copy > * + * { margin-top: 22px; }
+
+  /* Champagne headline: ivory melting into soft gold, crossed once by a band of light. */
+  .hs-title { font-size: calc(clamp(2.2rem, 4.6vw, 3.9rem) * var(--k-hero, 1)); line-height: 1.08; max-width: 16ch; padding-bottom: 0.06em;
+    background-image: linear-gradient(105deg, transparent 42%, rgba(255, 249, 234, 0.85) 50%, transparent 58%), linear-gradient(180deg, #fffaf0 0%, #f3e9d4 46%, #ddc28d 100%);
+    background-size: 260% 100%, 100% 100%; background-repeat: no-repeat; background-position: 130% 0, 0 0;
+    -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .hs-title--xl { font-size: calc(clamp(2.5rem, 5.6vw, 4.8rem) * var(--k-hero, 1)); line-height: 1.05; max-width: 13ch; }
+  :global(html.js) .hs-slide.is-active .hs-title { animation: hs-sheen 2.8s 0.55s cubic-bezier(0.3, 0.1, 0.2, 1) both; }
+  @keyframes hs-sheen { from { background-position: 130% 0, 0 0; } to { background-position: -30% 0, 0 0; } }
+  @supports not ((-webkit-background-clip: text) or (background-clip: text)) { .hs-title { color: var(--ivory); background: none; } }
+  .hs-copy .lead { max-width: 52ch; }
+  .hs-gold-lead { color: var(--gold-soft); font-family: var(--font-brand); font-size: clamp(1.15rem, 1.7vw, 1.45rem); line-height: 1.45; }
+  .hs-copy p:not(.lead):not(.hs-line):not(.hs-quiet):not(.ornament) { color: var(--text); max-width: 54ch; }
+  .hs-line { color: var(--muted); font-size: 0.95rem; max-width: 60ch; padding-top: 20px; position: relative; }
+  .hs-line::before { content: ''; position: absolute; top: 0; left: 0; width: min(100%, 520px); height: 1px; background: linear-gradient(90deg, rgba(var(--gold-rgb), 0.55), rgba(var(--gold-rgb), 0.12) 70%, transparent); }
+  .hs-quiet { display: flex; flex-wrap: wrap; gap: 10px 26px; }
+  .hs-copy .btn-row { margin-top: 30px; }
+
+  /* ---------- 3D visuals for slides 2 to 4 ---------- */
+  .hs-visual.s3d { width: 100%; max-width: 500px; justify-self: center; padding: 30px 0; }
+  .hs-trust-world { --rx0: 7deg; --ry0: -14deg; display: grid; }
+  .hs-sheet { position: absolute; inset: 0; border-radius: var(--r); border: 1px solid var(--line); background: linear-gradient(160deg, rgba(241, 234, 219, 0.045), rgba(241, 234, 219, 0.01)), var(--surface-lo); box-shadow: 0 40px 80px -46px rgba(0, 0, 0, 0.9); }
+  .hs-sheet--back { inset: -17% 20% 20% -15%; }
+  .hs-sheet--mid { inset: -8.5% 10% 10% -7.5%; border-color: var(--gold-hair); }
+  .hs-trust { padding: clamp(28px, 3.5vw, 44px); --edge-fill: linear-gradient(160deg, var(--glass-hi), var(--glass-lo) 60%, var(--surface-lo)); }
+  .ht-title { margin: 0 0 22px; font-size: 0.95rem; font-weight: 600; color: var(--gold-soft); }
+  .ht-list { list-style: none; display: grid; gap: 0; }
+  .ht-list li { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 14px; align-items: start; padding: 18px 0; border-top: 1px solid var(--line); }
+  .ht-num { font-size: 1.5rem; line-height: 1.1; }
+  .ht-name { margin: 0 0 4px; font-weight: 600; color: var(--ivory); }
+  .ht-text { margin: 0; font-size: 0.93rem; color: var(--muted); line-height: 1.55; }
+
+  .hs-founder { --rx0: 6deg; --ry0: -14deg; display: grid; width: min(100%, 400px); margin-inline: auto; }
+  .hs-founder-card { padding: 12px; --edge-fill: linear-gradient(160deg, var(--glass-hi), var(--glass-lo) 60%, var(--surface-lo)); }
+  .hs-founder-note { position: absolute; right: -14%; bottom: 8%; width: min(78%, 300px); padding: 18px 20px; border-radius: var(--r); }
+  .hs-leader-name { margin: 0 0 2px; font-weight: 600; color: var(--ivory); }
+  .hs-leader-role { margin: 0; font-size: 0.86rem; color: var(--gold-soft); }
+  .hs-founder-quote { margin: 12px 0 0; padding-top: 12px; border-top: 1px solid var(--gold-hair); font-family: var(--font-brand); font-size: 0.98rem; line-height: 1.45; color: var(--ivory); }
+
+  .hs-mosaic { --rx0: 9deg; --ry0: -16deg; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .hs-tile { display: grid; gap: 12px; padding: 10px 10px 16px; color: var(--text); font-size: 0.9rem; font-weight: 500; --edge-fill: linear-gradient(160deg, var(--glass-hi), var(--glass-lo) 60%, var(--surface-lo)); }
+  .hs-tile span { padding: 0 4px; }
+  .hs-tile:nth-child(even) { margin-top: 30px; margin-bottom: -30px; }
+  .hs-tile:hover, .hs-tile:focus-visible { transform: translateZ(calc(var(--z, 0px) + 28px)); color: var(--ivory); }
+
+  /* ---------- Controls ---------- */
+  .hs-controls { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 20px; margin-top: clamp(10px, 1.6vw, 22px); padding-top: 14px; }
+  .hs-controls::before { content: ''; position: absolute; top: 0; left: var(--gutter); right: var(--gutter); height: 1px; background: linear-gradient(90deg, rgba(var(--gold-rgb), 0.5), rgba(241, 234, 219, 0.1) 45%, rgba(241, 234, 219, 0.06)); }
+  .hs-tabs { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 28px; }
+  .hs-tab { display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto; column-gap: 10px; align-items: baseline; padding: 6px 0; background: none; border: 0; cursor: pointer; color: var(--faint); text-align: left; min-height: 44px; transition: color 0.3s var(--ease); }
+  .hs-tab-num { font-family: var(--font-brand); font-size: 0.86rem; letter-spacing: 0.06em; }
+  .hs-tab-name { font-size: 0.9rem; font-weight: 500; }
+  .hs-tab-bar { grid-column: 1 / -1; position: relative; display: block; height: 1px; margin-top: 8px; background: var(--line-2); overflow: visible; }
+  .hs-tab-bar i { position: absolute; inset: 0; background: linear-gradient(90deg, #a77a35, #f1dca8); box-shadow: 0 0 10px rgba(231, 201, 138, 0.55); transform: scaleX(0); transform-origin: left; }
+  .hs-tab:hover { color: var(--text); }
+  .hs-tab.is-active { color: var(--ivory); }
+  .hs-tab.is-active .hs-tab-num { background: var(--foil); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .hs-tab.is-active .hs-tab-bar i { transform: scaleX(1); }
+  .hero-slider.is-counting .hs-tab.is-active .hs-tab-bar i { transform: scaleX(0); animation: hs-fill var(--interval) linear forwards; }
+  .hero-slider.is-counting.is-paused .hs-tab.is-active .hs-tab-bar i { animation-play-state: paused; }
+  @keyframes hs-fill { to { transform: scaleX(1); } }
+  .hs-buttons { display: flex; gap: 10px; }
+  .hs-btn { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--gold-line); background: linear-gradient(160deg, var(--glass-hi), var(--glass-lo)); color: var(--ivory); cursor: pointer; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05); transition: border-color 0.25s, background-color 0.25s, box-shadow 0.25s; }
+  .hs-btn:hover { border-color: var(--gold); box-shadow: 0 0 0 4px rgba(var(--gold-rgb), 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.05); }
+  .hs-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .hs-btn .i-play { fill: currentColor; stroke: none; }
+  .hs-btn.is-playing .i-play, .hs-btn:not(.is-playing) .i-pause { display: none; }
+
+  @media (max-width: 1100px) { .hs-tab-name { display: none; } .hs-tab { grid-template-columns: auto; min-width: 44px; } }
+  @media (max-width: 980px) {
+    .hs-grid { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+    .hs-slide .hs-visual { max-width: 520px; width: 100%; justify-self: center; }
+  }
+  @media (max-width: 760px) {
+    .hero-slider { padding-top: 16px; }
+    .hs-viewport { display: block; }
+    :global(html.js) .hero-slider .hs-slide:not(.is-active) { display: none; }
+    .hs-beam { display: none; }
+    .hs-ring { left: 50%; top: 70%; width: 120vw; }
+    .hs-visual.s3d { padding: 12px 0 0; }
+    .hs-sheet { display: none; }
+    .hs-tile:nth-child(even) { margin: 0; }
+    .hs-founder-note { right: 0; bottom: -4%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global(html.js) .hero-slider .hs-slide, :global(html.js) .hero-slider .hs-slide.is-active, .hs-slide .hs-copy > *, .hs-slide .hs-visual, .hs-tile { transition: none; }
+    :global(html.js) .hs-slide.is-active .hs-title { animation: none; }
+  }
+</style>
+
+<script>
+  import '../scripts/slider';
+</script>

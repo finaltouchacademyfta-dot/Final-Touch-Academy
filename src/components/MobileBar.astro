@@ -1,0 +1,39 @@
+---
+import Icon from './Icon.astro';
+import { getSite } from '../lib/data';
+import { waLink, waGeneralMessage } from '../lib/whatsapp';
+const site = await getSite();
+const wa = waLink(site.contact.whatsapp?.e164, waGeneralMessage());
+import { t } from '../lib/copy';
+---
+<div class="mobile-bar" id="mobile-bar" aria-label="Quick actions">
+  <a class="btn btn-primary" href="/book-a-demo/">{t("mobile-bar.book-a-demo", "Book a Demo")}</a>
+  {wa && <a class="btn btn-secondary" href={wa} rel="noopener"><Icon name="whatsapp" size={18} />{t("mobile-bar.whatsapp", "WhatsApp")}</a>}
+</div>
+<style>
+  .mobile-bar { display: none; }
+  @media (max-width: 760px) {
+    .mobile-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 10px var(--gutter) calc(10px + env(safe-area-inset-bottom)); background: rgba(8, 7, 6, 0.92); border-top: 1px solid var(--line); transform: translateY(110%); transition: transform 0.35s var(--ease); }
+    .mobile-bar.is-shown { transform: none; }
+    .mobile-bar .btn { min-height: 46px; }
+    :global(body.has-bar) { --bar-space: 72px; }
+  }
+</style>
+<script>
+  const bar = document.getElementById('mobile-bar');
+  if (bar) {
+    document.body.classList.add('has-bar');
+    let typing = false; let lastY = window.scrollY; let upwards = false;
+    const nearEnd = () => window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 80;
+    const update = () => bar.classList.toggle('is-shown', window.scrollY > 360 && !typing && (upwards || nearEnd()));
+    window.addEventListener('scroll', () => {
+      const y = window.scrollY;
+      if (Math.abs(y - lastY) > 6) { upwards = y < lastY; lastY = y; }
+      update();
+    }, { passive: true });
+    // Never cover form fields: hide while any field has focus.
+    document.addEventListener('focusin', (e) => { typing = !!(e.target as HTMLElement).closest('input, select, textarea'); update(); });
+    document.addEventListener('focusout', () => { typing = false; setTimeout(update, 50); });
+    update();
+  }
+</script>

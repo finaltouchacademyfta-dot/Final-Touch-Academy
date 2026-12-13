@@ -1,0 +1,137 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import MobileBar from '../components/MobileBar.astro';
+import { getSite, themeCss, motionFlags } from '../lib/data';
+
+interface Crumb { label: string; href: string }
+interface Props {
+  title: string;
+  description: string;
+  breadcrumbs?: Crumb[];
+  schema?: Record<string, unknown>[];
+  hideActionBar?: boolean;
+  noIndex?: boolean;
+}
+const { title, description, breadcrumbs = [], schema = [], hideActionBar = false, noIndex = false } = Astro.props;
+const [site, themeStyle, flags] = await Promise.all([getSite(), themeCss(), motionFlags()]);
+const path = Astro.url.pathname;
+const canonical = new URL(path, site.url).href;
+const fullTitle = path === '/' ? `${site.name} | ${site.motto}` : `${title} | ${site.name}`;
+const ogImage = new URL('/images/og-image.png', site.url).href;
+
+const org = {
+  '@context': 'https://schema.org',
+  '@type': 'EducationalOrganization',
+  name: site.name,
+  alternateName: site.shortName,
+  url: site.url,
+  logo: new URL('/images/fta-logo.png', site.url).href,
+  slogan: site.motto,
+  description: site.description,
+  founder: { '@type': 'Person', name: site.founder.name },
+  // Address, phone and social profiles are added only once verified (see site.yaml).
+  ...(site.contact.email?.verified ? { email: site.contact.email.address } : {}),
+  ...(site.contact.whatsapp?.verified ? { telephone: site.contact.whatsapp.e164 } : {}),
+  ...(site.contact.phones.some((ph) => ph.verified)
+    ? { contactPoint: site.contact.phones.filter((ph) => ph.verified).map((ph) => ({ '@type': 'ContactPoint', telephone: ph.e164, contactType: 'customer support', areaServed: ph.label })) }
+    : {}),
+  ...(site.social.length ? { sameAs: site.social.map((s) => s.url) } : {}),
+};
+const crumbs = breadcrumbs.length
+  ? [{ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ label: 'Home', href: '/' }, ...breadcrumbs].map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.label, item: new URL(c.href, site.url).href })) }]
+  : [];
+const jsonLd = [...(path === '/' ? [org, { '@context': 'https://schema.org', '@type': 'WebSite', name: site.name, url: site.url }] : []), ...crumbs, ...schema];
+import { t } from '../lib/copy';
+---
+<!doctype html>
+<html lang="en" data-page={path === '/' ? 'home' : undefined} {...flags}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noIndex && <meta name="robots" content="noindex" />}
+    <meta name="theme-color" content="#080706" />
+    <link rel="icon" type="image/png" href="/images/fta-logo.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline>
+      (function () {
+        var html = document.documentElement;
+        html.classList.add('js');
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches || html.dataset.motion === 'off') return;
+        // Soft page-to-page transition, enabled from script so it can never block a page when JavaScript is off.
+        var vt = document.createElement('style'); vt.textContent = '@view-transition{navigation:auto}'; document.head.appendChild(vt);
+        // Hold above-the-fold copy for its entrance, and cover the homepage for the opening sequence once per visit.
+        html.classList.add('motion-pending');
+        try { if (html.dataset.page === 'home' && html.dataset.intro !== 'off' && !sessionStorage.getItem('fta-intro')) html.classList.add('intro'); } catch (e) {}
+        // Never leave anything hidden if the motion script is slow or fails.
+        setTimeout(function () { html.classList.remove('motion-pending'); }, 2000);
+        setTimeout(function () { if (!html.classList.contains('intro-running')) html.classList.remove('intro'); }, 2600);
+      })();
+    </script>
+    {jsonLd.map((d) => <script type="application/ld+json" set:html={JSON.stringify(d)} />)}
+    <style is:inline set:html={themeStyle.replace(':root{', 'html:root{')}></style>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <Header path={path} />
+    <main id="main" tabindex="-1">
+      {breadcrumbs.length > 0 && (
+        <nav class="crumbs container" aria-label="Breadcrumb">
+          <ol>
+            <li><a href="/">Home</a></li>
+            {breadcrumbs.map((c, i) => <li>{i === breadcrumbs.length - 1 ? <span aria-current="page">{c.label}</span> : <a href={c.href}>{c.label}</a>}</li>)}
+          </ol>
+        </nav>
+      )}
+      <slot />
+    </main>
+    <Footer />
+    {!hideActionBar && <MobileBar />}
+    <style>
+      .crumbs { padding-top: 28px; }
+      .crumbs ol { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; font-size: 0.86rem; color: var(--muted); }
+      .crumbs li + li::before { content: '/'; margin-right: 6px; color: var(--faint); }
+      .crumbs a:hover { color: var(--ivory); }
+      .crumbs [aria-current] { color: var(--text); }
+      main:focus { outline: none; }
+    </style>
+    <script>
+      import '../scripts/motion';
+    </script>
+    <script>
+      // Soft, one-time reveals for decorative entrance only. Content is visible without JavaScript.
+      if (matchMedia('(hover: hover) and (pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.querySelectorAll<HTMLElement>('.spot').forEach((el) => {
+          el.addEventListener('pointermove', (e) => {
+            const r = el.getBoundingClientRect();
+            el.style.setProperty('--mx', `${e.clientX - r.left}px`);
+            el.style.setProperty('--my', `${e.clientY - r.top}px`);
+          });
+        });
+      }
+      const els = Array.from(document.querySelectorAll('[data-reveal]'));
+      if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const vh = window.innerHeight;
+        els.forEach((el) => { if (el.getBoundingClientRect().top < vh * 0.92) el.classList.add('is-visible'); });
+        document.documentElement.classList.add('reveal-ready');
+        const io = new IntersectionObserver((entries) => entries.forEach((en) => {
+          if (en.isIntersecting) { en.target.classList.add('is-visible'); io.unobserve(en.target); }
+        }), { rootMargin: '0px 0px -8% 0px' });
+        els.filter((el) => !el.classList.contains('is-visible')).forEach((el) => io.observe(el));
+      }
+    </script>
+  </body>
+</html>

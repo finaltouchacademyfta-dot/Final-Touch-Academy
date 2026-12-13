@@ -1,0 +1,19 @@
+---
+interface Item { q: string; a: string; id?: string }
+interface Props { items: Item[] }
+const { items } = Astro.props;
+import { t } from '../lib/copy';
+---
+<div class="accordion">
+  {items.map((it) => (
+    <details id={it.id}>
+      <summary>{it.q}<span class="acc-icon" aria-hidden="true"></span></summary>
+      <div class="acc-body"><p>{it.a}</p></div>
+    </details>
+  ))}
+</div>
+<script>
+  // Open the matching question when arriving via a link such as /faqs/#request-demo
+  const open = () => { const id = location.hash.slice(1); if (!id) return; const d = document.getElementById(id); if (d instanceof HTMLDetailsElement) d.open = true; };
+  open(); window.addEventListener('hashchange', open);
+</script>

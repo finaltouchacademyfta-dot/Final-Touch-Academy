@@ -1,0 +1,97 @@
+---
+/**
+ * "Covering a chapter" set against "helping a student understand it".
+ * Each row passes from the muted side, across a gold axis, to the lit side.
+ * Rows light in turn once the panel scrolls into view; the panel is fully
+ * lit without JavaScript and for reduced motion. Screen readers hear each
+ * row as one item with both halves labelled.
+ */
+import { getApproach } from '../lib/data';
+const { comparison } = await getApproach();
+import { t } from '../lib/copy';
+---
+<div class="tf edge edge--inner" data-tf>
+  <div class="tf-head" aria-hidden="true">
+    <p class="tf-label tf-label--from"><i></i>{t("comparison.covering-a-chapter", "Covering a chapter")}</p>
+    <span class="tf-cap"></span>
+    <p class="tf-label tf-label--to"><i></i>{t("comparison.helping-a-student-understand-it", "Helping a student understand it")}</p>
+  </div>
+  <ol class="tf-rows" aria-label="Covering a chapter compared with helping a student understand it">
+    {comparison.map((r, i) => (
+      <li class="tf-row" style={`--i: ${i}`}>
+        <p class="tf-from"><span class="sr-only">{t("comparison.covering-a-chapter-2", "Covering a chapter:")} </span>{r.covering}</p>
+        <span class="tf-node" aria-hidden="true"><span class="tf-dot"><svg viewBox="0 0 24 24"><path d="M6 12h11m-4.5-4.5L17 12l-4.5 4.5" /></svg></span></span>
+        <p class="tf-to"><span class="sr-only">{t("comparison.helping-a-student-understand-it-2", "Helping a student understand it:")} </span>{r.understanding}</p>
+      </li>
+    ))}
+  </ol>
+</div>
+
+<style>
+  .tf { overflow: hidden; border-radius: var(--r-l); padding: clamp(26px, 4vw, 52px) clamp(20px, 4.5vw, 64px) clamp(20px, 3vw, 40px);
+    --edge-glow: radial-gradient(55% 85% at 88% 55%, rgba(var(--gold-rgb), 0.12), transparent 70%), radial-gradient(40% 60% at 8% 40%, rgba(0, 0, 0, 0.3), transparent 70%);
+    --edge-fill: linear-gradient(165deg, var(--surface-hi) 0%, var(--surface) 55%, var(--surface-lo) 100%); }
+
+  .tf-head, .tf-row { display: grid; grid-template-columns: minmax(0, 1fr) 96px minmax(0, 1.12fr); align-items: center; }
+  .tf-head { padding-bottom: 18px; }
+  .tf-label { margin: 0; display: flex; align-items: center; gap: 10px; font-size: 0.86rem; font-weight: 600; letter-spacing: 0.01em; }
+  .tf-label i { width: 7px; height: 7px; border-radius: 50%; }
+  .tf-label--from { justify-content: flex-end; color: #958e80; }
+  .tf-label--from i { order: 2; border: 1px solid #958e80; }
+  .tf-label--to { color: var(--gold-soft); }
+  .tf-label--to i { background: var(--gold); box-shadow: 0 0 0 4px rgba(var(--gold-rgb), 0.15); }
+  .tf-cap { justify-self: center; align-self: end; width: 1px; height: 18px; margin-bottom: -18px; background: linear-gradient(180deg, transparent, rgba(var(--gold-rgb), 0.6)); }
+
+  .tf-rows { list-style: none; }
+  .tf-row { position: relative; min-height: 84px; }
+  .tf-row + .tf-row::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(241, 234, 219, 0.08) 18%, rgba(241, 234, 219, 0.08) 42%, transparent 47%, transparent 53%, rgba(var(--gold-rgb), 0.2) 58%, rgba(var(--gold-rgb), 0.12) 85%, transparent); }
+  .tf-from, .tf-to { margin: 0; padding: 20px 0; line-height: 1.5; }
+  .tf-from { text-align: right; font-size: 0.98rem; color: #958e80; }
+  .tf-to { font-size: clamp(1.02rem, 1.25vw, 1.12rem); font-weight: 500; color: var(--ivory); }
+
+  /* The gold axis runs through every row; each node carries an arrow from one side to the other. */
+  .tf-node { position: relative; align-self: stretch; display: grid; place-items: center; }
+  .tf-node::before { content: ''; position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; transform: translateX(-50%); background: rgba(var(--gold-rgb), 0.55); transform-origin: top; }
+  .tf-row:last-child .tf-node::before { bottom: 50%; }
+  .tf-dot { position: relative; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; color: var(--on-gold);
+    background: radial-gradient(circle at 35% 30%, #f1dca8, #cda35c 60%, #a77a35); box-shadow: 0 0 0 6px rgba(var(--gold-rgb), 0.1), 0 0 28px rgba(var(--gold-rgb), 0.35); }
+  .tf-dot svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* Before lighting (only once the script has armed the panel). */
+  .tf[data-armed] .tf-row .tf-to, .tf[data-armed] .tf-row .tf-from, .tf[data-armed] .tf-dot, .tf[data-armed] .tf-node::before { transition: color 0.9s var(--ease), opacity 0.9s var(--ease), transform 0.9s cubic-bezier(0.16, 1, 0.3, 1), background 0.9s var(--ease), box-shadow 0.9s var(--ease); transition-delay: calc(0.15s + var(--i) * 0.2s); }
+  .tf[data-armed]:not(.is-lit) .tf-to { color: var(--faint); opacity: 0.55; transform: translateX(-10px); }
+  .tf[data-armed]:not(.is-lit) .tf-from { color: var(--text); }
+  .tf[data-armed]:not(.is-lit) .tf-dot { transform: scale(0.55); background: var(--surface-2); box-shadow: 0 0 0 1px var(--line-2); color: transparent; }
+  .tf[data-armed]:not(.is-lit) .tf-node::before { transform: translateX(-50%) scaleY(0); }
+
+  @media (max-width: 720px) {
+    .tf { padding: 24px 20px 12px; }
+    .tf-head { grid-template-columns: minmax(0, 1fr); gap: 8px; padding-bottom: 14px; }
+    .tf-label--from { justify-content: flex-start; }
+    .tf-label--from i { order: 0; }
+    .tf-cap { display: none; }
+    .tf-row { grid-template-columns: 44px minmax(0, 1fr); grid-template-areas: 'node from' 'node to'; align-items: start; min-height: 0; padding: 16px 0; }
+    .tf-row + .tf-row::before { background: linear-gradient(90deg, rgba(var(--gold-rgb), 0.2), rgba(241, 234, 219, 0.06) 60%, transparent); left: 44px; }
+    .tf-from { grid-area: from; text-align: left; padding: 0 0 6px; font-size: 0.93rem; }
+    .tf-to { grid-area: to; padding: 0; }
+    .tf-node { grid-area: node; justify-items: start; place-items: start; margin-top: -16px; margin-bottom: -16px; }
+    .tf-node::before { left: 15px; }
+    .tf-row:last-child .tf-node::before { bottom: auto; height: 34px; }
+    .tf-dot { width: 30px; height: 30px; margin-top: 16px; }
+    .tf-dot svg { transform: rotate(90deg); width: 14px; height: 14px; }
+  }
+</style>
+
+<script>
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll<HTMLElement>('[data-tf]').forEach((tf) => {
+    if (reduce || !('IntersectionObserver' in window) || tf.dataset.armed !== undefined) return;
+    // Only arm panels that are still below the fold, so nothing already on screen goes dark.
+    if (tf.getBoundingClientRect().top < window.innerHeight * 0.8) return;
+    tf.dataset.armed = '';
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) { tf.classList.add('is-lit'); io.disconnect(); }
+    }, { threshold: 0.3 });
+    io.observe(tf);
+  });
+</script>

@@ -1,0 +1,124 @@
+---
+/**
+ * Hero illustration as a small 3D scene: a worksheet where a mentor notices
+ * *why* an answer went wrong, with the session notes, a label and the
+ * learning thread floating at different depths in front of it.
+ * Decorative (aria-hidden); the page copy states the same idea.
+ * The scene assembles once on load, tilts gently towards the pointer on
+ * desktop (tilt.ts) and is flat and still on phones and for reduced motion.
+ * Maths check: (2x − 3)(x − 1) = 2x² − 5x + 3, while (2x − 1)(x − 3) = 2x² − 7x + 3.
+ */
+import { t } from '../lib/copy';
+---
+<div class="ha s3d" aria-hidden="true">
+  <div class="ha-floor"></div>
+  <div class="s3d-world ha-world" data-tilt>
+    <div class="ha-sheet" style="--z: -120px; --i: 0">
+      <span class="ha-sheet-lines"></span>
+    </div>
+    <div class="ha-card ha-work edge edge--inner" style="--z: 0px; --i: 1">
+      <div class="ha-head"><span>{t("hero-art.question-4", "Question 4")}</span><span class="ha-tag">{t("hero-art.quadratics", "Quadratics")}</span></div>
+      <p class="ha-q">{t("hero-art.factorise-2x-7x-3", "Factorise 2x² − 7x + 3")}</p>
+      <div class="ha-lines">
+        <p class="ha-student"><span class="ha-ring">(2x − 3)(x − 1)<svg viewBox="0 0 220 64" preserveAspectRatio="none"><path pathLength="1" d="M18 40C10 20 52 7 112 7c60 0 104 9 100 27-4 20-62 25-110 24C46 57 6 50 16 30c6-12 30-19 56-21" /></svg></span></p>
+        <p class="ha-student ha-small">{t("hero-art.check-2x-5x-3", "Check: 2x² − 5x + 3")}</p>
+        <p class="ha-fixed">(2x − 1)(x − 3)</p>
+      </div>
+      <div class="ha-note">
+        <span class="ha-note-label">{t("hero-art.mentor-s-note", "Mentor's note")}</span>
+        <span>{t("hero-art.expand-it-back-does-the", "Expand it back. Does the middle term give −7x? Let's find the pair that does.")}</span>
+      </div>
+    </div>
+    <div class="ha-card ha-plan edge" style="--z: 90px; --i: 2">
+      <p class="ha-plan-title">{t("hero-art.session-notes", "Session notes")}</p>
+      <dl>
+        <div><dt>{t("hero-art.noticed", "Noticed")}</dt><dd>{t("hero-art.factorising-when-a-1", "Factorising when a ≠ 1")}</dd></div>
+        <div><dt>{t("hero-art.today", "Today")}</dt><dd>{t("hero-art.expand-to-check-then-factor", "Expand to check, then factor pairs")}</dd></div>
+        <div><dt>{t("hero-art.next", "Next")}</dt><dd>{t("hero-art.three-guided-questions-two-independent", "Three guided questions, two independent")}</dd></div>
+      </dl>
+    </div>
+    <p class="ha-chip glass rim" style="--z: 150px; --i: 3"><i></i>{t("hero-art.one-student-one-mentor", "One student, one mentor")}</p>
+    <ol class="ha-thread glass" style="--z: 50px; --i: 4">
+      <li class="is-done">{t("hero-art.understand", "Understand")}</li><li class="is-now">{t("hero-art.practise", "Practise")}</li><li>{t("hero-art.apply", "Apply")}</li><li>{t("hero-art.review", "Review")}</li>
+    </ol>
+  </div>
+</div>
+
+<style>
+  .ha { width: 100%; max-width: 540px; margin-inline: auto; padding: 22px 0 22px; }
+  .ha-world { --rx0: 8deg; --ry0: -15deg; display: grid; }
+  .ha-world > * { animation: ha-in 1.5s cubic-bezier(0.16, 1, 0.3, 1) calc(0.25s + var(--i) * 0.13s) both; }
+  @keyframes ha-in { from { opacity: 0; transform: translate3d(0, 34px, calc(var(--z, 0px) - 280px)); } }
+
+  /* Soft pool of light and shadow under the scene. */
+  .ha-floor { position: absolute; left: 6%; right: -4%; bottom: -2%; height: 90px; border-radius: 50%; background: radial-gradient(closest-side, rgba(var(--gold-rgb), 0.2), rgba(var(--gold-rgb), 0.05) 55%, transparent); filter: blur(2px); pointer-events: none; }
+  .ha-floor::after { content: ''; position: absolute; inset: 30% 18%; border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, 0.7), transparent); }
+
+  /* A sheet of ruled paper far behind, for depth. */
+  .ha-sheet { position: absolute; inset: -13% 22% 24% -15%; border-radius: var(--r); background: linear-gradient(160deg, rgba(241, 234, 219, 0.07), rgba(241, 234, 219, 0.02) 60%), var(--surface); border: 1px solid var(--line-2); box-shadow: 0 50px 90px -50px rgba(0, 0, 0, 0.9); overflow: hidden; }
+  .ha-sheet-lines { position: absolute; inset: 0; background: repeating-linear-gradient(180deg, transparent 0 31px, rgba(241, 234, 219, 0.05) 31px 32px); }
+  .ha-sheet-lines::before { content: ''; position: absolute; top: 0; bottom: 0; left: 52px; width: 1px; background: rgba(var(--gold-rgb), 0.22); }
+
+  .ha-card { --edge-fill: linear-gradient(160deg, var(--glass-hi), var(--glass-lo) 60%, var(--surface-lo)); }
+  .ha-work { width: 90%; padding: 28px 30px 70px; }
+  .ha-work::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(115deg, rgba(255, 244, 220, 0.07), transparent 38%); }
+  .ha-head { display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; font-weight: 600; color: var(--muted); }
+  .ha-tag { padding: 4px 11px; border: 1px solid var(--gold-hair); border-radius: 999px; font-weight: 500; color: var(--gold-soft); background: rgba(var(--gold-rgb), 0.06); }
+  .ha-q { margin: 18px 0 16px; font-size: 1.2rem; font-weight: 500; color: var(--ivory); }
+  .ha-lines { display: grid; gap: 10px; padding: 16px 0 18px; border-top: 1px dashed var(--line-2); border-bottom: 1px dashed var(--line-2); }
+  .ha-lines p { margin: 0; }
+  .ha-student { font-style: italic; color: var(--text); font-size: 1.08rem; }
+  .ha-small { font-size: 0.95rem; color: var(--muted); }
+  .ha-fixed { color: var(--gold-soft); font-size: 1.1rem; font-weight: 500; }
+  .ha-ring { position: relative; display: inline-block; padding: 0 6px; }
+  .ha-ring svg { position: absolute; left: -10%; top: -32%; width: 120%; height: 164%; overflow: visible; }
+  .ha-ring path { fill: none; stroke: var(--gold); stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.3s 1.4s var(--ease) forwards; }
+  .ha-note { display: grid; gap: 4px; margin-top: 16px; padding: 12px 14px; border-left: 2px solid var(--gold); background: linear-gradient(90deg, rgba(var(--gold-rgb), 0.1), rgba(var(--gold-rgb), 0.02)); border-radius: 0 10px 10px 0; font-size: 0.92rem; color: var(--text); line-height: 1.5; }
+  .ha-note-label { font-size: 0.8rem; font-weight: 600; color: var(--gold); }
+
+  .ha-plan { width: 64%; margin: -52px -2% 0 auto; padding: 20px 22px; }
+  .ha-plan-title { margin: 0 0 12px; font-size: 0.8rem; font-weight: 600; color: var(--muted); }
+  .ha-plan dl { margin: 0; display: grid; gap: 10px; }
+  .ha-plan div { display: grid; grid-template-columns: 64px 1fr; gap: 10px; font-size: 0.88rem; line-height: 1.45; }
+  .ha-plan dt { color: var(--gold); font-weight: 600; }
+  .ha-plan dd { margin: 0; color: var(--text); }
+
+  .ha-chip { position: absolute; top: -6px; right: 2%; margin: 0; display: inline-flex; align-items: center; gap: 9px; padding: 9px 16px; border-radius: 999px; font-size: 0.82rem; font-weight: 500; color: var(--ivory); white-space: nowrap; }
+  .ha-chip i { width: 7px; height: 7px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 4px rgba(var(--gold-rgb), 0.16); }
+
+  .ha-thread { position: relative; justify-self: start; list-style: none; display: flex; flex-wrap: wrap; row-gap: 8px; align-items: center; margin-top: -14px; padding: 12px 18px; border-radius: 999px; font-size: 0.8rem; color: var(--muted); }
+  .ha-thread li { display: flex; align-items: center; gap: 8px; }
+  .ha-thread li + li::before { order: -2; content: ''; width: 20px; height: 1px; margin: 0 8px; background: var(--line-2); }
+  .ha-thread li.is-done { color: var(--text); }
+  .ha-thread li.is-now { color: var(--gold-soft); }
+  .ha-thread li.is-done::after, .ha-thread li.is-now::after { order: -1; content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--gold); }
+  .ha-thread li.is-now::after { background: transparent; border: 1px solid var(--gold); }
+
+  /* Gentle, slow drift for the two small front pieces only (desktop). */
+  @media (min-width: 761px) and (prefers-reduced-motion: no-preference) {
+    .ha-plan { animation: ha-in 1.5s cubic-bezier(0.16, 1, 0.3, 1) calc(0.25s + var(--i) * 0.13s) both, float 11s ease-in-out 2s infinite; }
+    .ha-chip { animation: ha-in 1.5s cubic-bezier(0.16, 1, 0.3, 1) calc(0.25s + var(--i) * 0.13s) both, float 9s ease-in-out 3.5s infinite; }
+  }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  @media (max-width: 1100px) and (min-width: 981px) { .ha { max-width: 440px; padding-top: 34px; } .ha-plan { width: 70%; } }
+
+  @media (max-width: 760px) {
+    .ha { padding: 18px 0 8px; }
+    .ha-world { --rx0: 0deg; --ry0: 0deg; }
+    .ha-world > * { transform: none; animation-name: ha-in-flat; }
+    .ha-sheet, .ha-floor { display: none; }
+    .ha-work { width: 96%; padding: 24px 22px 60px; }
+    .ha-plan { width: 84%; margin-right: 0; }
+    .ha-chip { top: -16px; right: 0; }
+    .ha-thread li + li::before { width: 12px; margin: 0 6px; }
+  }
+  @keyframes ha-in-flat { from { opacity: 0; transform: translateY(16px); } }
+  @media (prefers-reduced-motion: reduce) {
+    .ha-world > * { animation: none; }
+    .ha-ring path { stroke-dashoffset: 0; animation: none; }
+  }
+</style>
+
+<script>
+  import '../scripts/tilt';
+</script>
