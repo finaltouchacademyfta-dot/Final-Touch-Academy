@@ -1,0 +1,19 @@
+# The founder's profile, shown on the homepage (hero slide and founder
+# section) and beside the founder's message on the About page.
+# Leave a field as null until the academy approves it: the site shows a
+# tasteful "photograph to be added" state rather than a stand-in.
+#
+# Photo: add the approved file to /public/images/leadership/ and set its path,
+# for example /images/leadership/founder.jpg (portrait, at least 900px tall).
+
+- id: founder
+  order: 1
+  role: Founder & CEO
+  name: MD Ibrahim Sami
+  photo: null
+  photoAlt: MD Ibrahim Sami, Founder and CEO of Final Touch Academy
+  # CONFIRM: draft wording for approval
+  profile: MD Ibrahim Sami founded Final Touch Academy to offer personalised one to one mentorship that begins with understanding each student.
+  quote: Education is an Amanah. We build minds for the success of Dunya and Akhirah.
+  messageLink: /about/#founder
+  published: true

@@ -1,0 +1,13 @@
+# Genuine testimonials only. Each needs the family's written permission and
+# approved: true before it appears. The testimonial slider stays hidden until
+# at least one approved entry exists. Never write or edit a testimonial on
+# someone's behalf.
+#
+# - id: example
+#   quote: The words the family approved, unchanged.
+#   name: First name and initial, or as approved
+#   relation: Parent of an IGCSE student
+#   programme: Cambridge IGCSE      # optional
+#   consent: true                   # written permission on file
+#   approved: true
+[]

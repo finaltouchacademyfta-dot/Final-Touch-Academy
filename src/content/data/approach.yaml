@@ -1,0 +1,82 @@
+# ------------------------------------------------------------------
+# Reusable lists for the homepage, Our Approach and Mentors pages.
+# ------------------------------------------------------------------
+- id: approach
+  comparison:
+    - covering: The chapter is finished on schedule.
+      understanding: The student can explain the idea in their own words.
+    - covering: The same explanation is repeated, a little louder.
+      understanding: The explanation changes until it makes sense to this student.
+    - covering: Questions are answered by copying a worked example.
+      understanding: The student can choose a method for a question they have not seen before.
+    - covering: Gaps from earlier years stay hidden.
+      understanding: Gaps are found, named and rebuilt.
+    - covering: Progress is judged by how much was covered.
+      understanding: Progress is judged by what the student can now do independently.
+
+  benefits:
+    - icon: person
+      title: Individual attention
+      text: One student, one mentor, every class. Nothing is pitched at the middle of a room.
+    - icon: match
+      title: Mentor matching
+      text: We suggest a mentor based on the student's curriculum, needs, schedule and demo feedback.
+    - icon: search
+      title: Learning gaps identified
+      text: Early sessions look for what is missing, including gaps from earlier years.
+    - icon: pace
+      title: Flexible explanations and pacing
+      text: Mentors try another approach when one does not land, and move on only when the idea is secure.
+    - icon: layers
+      title: Foundations and examinations
+      text: Strong foundations alongside examination technique, so marks rest on real understanding.
+    - icon: habit
+      title: Study habits and confidence
+      text: Planning, revision and self-checking habits that help students work independently.
+    - icon: chat
+      title: Help between classes
+      text: Questions can be raised between classes through the channels agreed for the student.
+    - icon: shield
+      title: Oversight and guardian communication
+      text: Management follows each student's progress and keeps guardians informed.
+    - icon: chart
+      title: Progress visibility
+      text: Timetables, reports and records in the FTA portal, where enabled for the family.
+
+  journey:
+    - title: Tell us about the student
+      text: Share the student's level, curriculum, subjects and what they find difficult. It takes a few minutes.
+      action: { label: Book a Demo, href: /book-a-demo/ }
+    - title: Discuss academic needs and goals
+      text: Our team contacts you to understand the student's goals, schedule and any concerns.
+      action: { label: Book a Consultation, href: /book-a-consultation/ }
+    - title: Arrange a suitable demo
+      text: Where a suitable mentor is available, we arrange a demo class at a time that works for both.
+      action: { label: How demos work, href: /faqs/#request-demo }
+    - title: Receive feedback and mentor matching
+      text: We share what the mentor observed and suggest a match based on suitability and availability.
+      action: { label: How we select mentors, href: /mentors/ }
+    - title: Confirm the learning arrangement
+      text: Schedule, classes per cycle and fees are agreed and confirmed in writing.
+      action: { label: Class and payment policies, href: /policies/ }
+    - title: Begin mentorship with progress follow-up
+      text: Mentorship begins, with regular progress follow-up for the student and guardians.
+      action: { label: About the FTA portal, href: /approach/#portal }
+
+  mentorCriteria:
+    - { title: Subject knowledge, text: "Depth in the subject and the specific qualification being taught." }
+    - { title: Relevant academic credentials, text: "Qualifications appropriate to the level and subject, checked by our team." }
+    - { title: Communication, text: "Clear, patient explanation in the language that suits the student." }
+    - { title: Teaching demonstrations, text: "A demonstration lesson reviewed before a mentor teaches students." }
+    - { title: Adapting explanations, text: "The ability to try another way when the first explanation does not work." }
+    - { title: Professionalism, text: "Preparation, punctuality and respectful conduct with students and families." }
+    - { title: Reliability, text: "Consistent attendance and follow-through on agreed classes." }
+    - { title: Student and guardian feedback, text: "Ongoing feedback informs matching and support for each mentor." }
+  portal:
+    - Timetables
+    - Attendance
+    - Learning resources
+    - Homework
+    - Published progress reports
+    - Payment records
+    - Guardian visibility, where enabled

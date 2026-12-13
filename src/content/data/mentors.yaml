@@ -1,0 +1,18 @@
+# ------------------------------------------------------------------
+# Mentor profiles. Only profiles with approved: true are published.
+# Never add degrees, results, experience or testimonials that have not
+# been verified, and never include private phone numbers or emails.
+#
+# Example (copy, fill in, then set approved: true once verified):
+#
+# - id: example-mentor
+#   name: Full Name
+#   photo: /images/mentors/full-name.jpg      # approved photograph
+#   subjects: [mathematics, physics]           # ids from subjects.yaml
+#   levels: [Cambridge IGCSE, Cambridge International AS & A Level]
+#   introduction: One or two sentences in the mentor's own approved words.
+#   qualifications: [BSc in Physics, University of Dhaka]   # verified only
+#   video: null                                # approved demonstration video URL
+#   approved: false
+# ------------------------------------------------------------------
+[]

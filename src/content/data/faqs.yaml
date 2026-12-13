@@ -1,0 +1,123 @@
+# ------------------------------------------------------------------
+# Frequently asked questions, grouped. Policy answers use the academy's
+# approved wording; edit carefully.
+# `home: true` shows the question on the homepage as well.
+# ------------------------------------------------------------------
+- id: what-is-one-to-one
+  group: Mentorship
+  order: 1
+  home: true
+  q: What is one to one mentorship?
+  a: One student works with one mentor in every class. The mentor learns how that student thinks, which topics are secure and where gaps remain, then adjusts explanations, pace and practice for them. Mentorship also covers study habits, examination technique and regular communication with guardians, not only the lesson itself.
+
+- id: mentor-selection
+  group: Mentorship
+  order: 2
+  q: How is a mentor selected?
+  a: Mentors are selected for subject knowledge, relevant academic credentials, communication, teaching demonstrations, their ability to adapt explanations, professionalism and reliability. Student and guardian feedback continues to inform this. For each student, we suggest a mentor based on academic needs, curriculum, schedule and the feedback from the demo class. Matching depends on suitability and availability.
+
+- id: request-demo
+  group: Mentorship
+  order: 3
+  home: true
+  q: Can we request a demo?
+  a: Yes. Tell us about the student through the Book a Demo form or on WhatsApp. Our team will contact you to discuss the student's needs and arrange a suitable demo where a mentor is available. The arrangements for the demo, including timing and any fee, are confirmed with you before it is scheduled.
+
+- id: curricula
+  group: Mentorship
+  order: 4
+  q: Which curricula do you support?
+  a: Cambridge and Pearson Edexcel qualifications from Primary to AS and A Level, the Bangladesh national curriculum in Bangla Medium and English Version from Class 1 to HSC, IELTS, SAT and Spoken English. Availability for individual subjects depends on mentor availability, which we confirm when you enquire.
+
+- id: online
+  group: Mentorship
+  order: 5
+  q: Are classes online?
+  a: Yes. Our mentorship is delivered online, one to one. Our administrative office is in Savar, Dhaka, but it is not a walk-in classroom.
+
+- id: international
+  group: Mentorship
+  order: 6
+  q: Can international students enrol?
+  a: Yes. Because classes are online, students can join from other countries. We arrange class times across time zones according to mentor availability, so please include your country and time zone when you enquire.
+
+- id: class-times
+  group: Classes
+  order: 1
+  q: How are class times arranged?
+  a: You share your preferred days and times when you enquire. Your preferred time is a request. Our team will contact you to confirm availability and agree a regular schedule that suits the student and the mentor.
+
+- id: how-many-classes
+  group: Classes
+  order: 2
+  home: true
+  q: How many classes are included?
+  a: Our standard arrangement is usually three classes per week per subject, with twelve classes per monthly cycle. Approved individual arrangements can differ.
+
+- id: class-length
+  group: Classes
+  order: 3
+  q: How long does a class usually last?
+  a: Session length is agreed according to the programme and the learner's needs, so it is not fixed for every student. We confirm it as part of your learning plan.
+
+- id: mentor-missed
+  group: Classes
+  order: 4
+  q: What happens when a mentor misses a class?
+  a: A class missed by the mentor requires recovery, and we arrange it with you. A longer session does not automatically replace the required class count.
+
+- id: student-absent
+  group: Classes
+  order: 5
+  q: What happens when a student is absent?
+  a: Student absence and rescheduling depend on the agreed notice policy and mentor availability. Emergency cases are considered individually. The notice policy is explained when the learning arrangement is confirmed.
+
+- id: questions-between
+  group: Classes
+  order: 6
+  q: Can students ask questions between classes?
+  a: Yes, through the channels agreed for the student, for example sending a question about homework. Replies are not instant or unlimited; the agreed arrangement is explained at the start so everyone knows what to expect.
+
+- id: guardian-updates
+  group: Classes
+  order: 7
+  home: true
+  q: How do guardians receive updates?
+  a: Guardians receive updates from our team about attendance, progress and any concerns, and through the FTA portal where it is enabled for the family. We also welcome guardians to contact us at any time through the agreed channel.
+
+- id: different-mentor
+  group: Classes
+  order: 8
+  q: Can we request a different mentor?
+  a: Yes. Tell our team what is not working. We will discuss it with you and, where a more suitable mentor is available, arrange a change. The timing depends on availability.
+
+- id: small-groups
+  group: Classes
+  order: 9
+  q: Are small group classes available?
+  a: Our main offering is one to one mentorship. Small group or batch programmes run only when a suitable group and mentor are confirmed, and we will tell you if one is currently open for admission.
+
+- id: fees
+  group: Fees and payments
+  order: 1
+  home: true
+  q: How are fees determined?
+  a: Fees depend on the academic level, the subjects, the teaching arrangement and the student's individual requirements. We discuss a personalised learning plan with you and confirm the fees in writing before anything begins.
+
+- id: scholarship
+  group: Fees and payments
+  order: 2
+  q: Is scholarship support available?
+  a: Scholarship support is considered individually. You can ask about it during your consultation or mention it in your enquiry. Support is not guaranteed and depends on each case.
+
+- id: payments
+  group: Fees and payments
+  order: 3
+  q: How do payments work?
+  a: The payment schedule, accepted payment methods and due dates are set out in your learning plan and confirmed in writing when you enrol. Payment records can be viewed in the FTA portal where that feature is enabled for your account.
+
+- id: portal-access
+  group: The FTA portal
+  order: 1
+  q: How do we access the portal?
+  a: Enrolled students and guardians receive login details from the academy. You can then sign in at my.finaltouch.academy. The features you see depend on what has been enabled for your account.

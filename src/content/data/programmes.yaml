@@ -1,0 +1,170 @@
+# ------------------------------------------------------------------
+# Programme families. Each gets a page at /programmes/<id>/.
+# status: offered | enquire   (enquire = shown, but not advertised as open)
+# formats: oneToOne / smallGroup = available | enquire
+# ------------------------------------------------------------------
+- id: cambridge-edexcel
+  name: Cambridge and Pearson Edexcel
+  menuLabel: Cambridge & Pearson Edexcel
+  kind: qualifications
+  status: offered
+  order: 1
+  plate: grid
+  summary: Primary and Lower Secondary support, then Cambridge IGCSE, O Level and AS & A Level, and Pearson Edexcel International GCSE and International A Level.
+  lead: English Medium mentorship from the early school years through to advanced qualifications, with each qualification kept distinct so the student studies exactly what their examination requires.
+  audience: Students in English Medium schools in Bangladesh and abroad, and private candidates preparing for Cambridge or Pearson Edexcel examinations.
+  levels: [Primary, Lower Secondary, IGCSE, O Level, International GCSE, AS & A Level, International A Level]
+  goals: [foundations, exams]
+  formats: { oneToOne: available, smallGroup: enquire }
+  faqs:
+    - q: Is Cambridge IGCSE the same as Pearson Edexcel International GCSE?
+      a: No. They are separate qualifications from different examination boards, with their own specifications, papers and series. O Level is a further, distinct Cambridge qualification. Please tell us exactly which one the student is taking.
+    - q: Can you support a student who is switching boards?
+      a: Yes. The mentor compares the two specifications, identifies what is new or assessed differently and plans the transition with the student.
+
+- id: bangla-medium
+  name: Bangla Medium
+  menuLabel: Bangla Medium
+  kind: national
+  status: offered
+  order: 2
+  plate: lines
+  instruction: Bangla
+  summary: Bangladesh national curriculum support from Class 1 to HSC, taught in Bangla.
+  lead: Mentorship for students following the Bangladesh national curriculum in Bangla, from the primary years through SSC and HSC.
+  audience: Students in Bangla Medium schools and colleges, and guardians who want structured support alongside school.
+  languageNote: Teaching is in Bangla, following the national curriculum and textbooks for the student's class. Explanations can switch to English where that helps a student, if they prefer.
+  levels: [Class 1–5, Class 6–8, SSC, HSC]
+  goals: [foundations, exams]
+  formats: { oneToOne: available, smallGroup: enquire }
+  faqs:
+    - q: Do you follow the current NCTB curriculum?
+      a: Yes. Mentors follow the textbooks and syllabus the student is using this year. Because the curriculum has changed recently, we confirm the exact books and syllabus at the start.
+    - q: My child needs a subject that is not listed. Can you help?
+      a: Please tell us the class and subject. We will check whether a suitable mentor is available.
+
+- id: english-version
+  name: English Version
+  menuLabel: English Version
+  kind: national
+  status: offered
+  order: 3
+  plate: lines-dual
+  instruction: English
+  summary: The same Bangladesh national curriculum, studied in English, from Class 1 to HSC.
+  lead: Mentorship for students following the Bangladesh national curriculum in English, from the primary years through SSC and HSC.
+  audience: Students in English Version schools and colleges who study NCTB textbooks in English.
+  languageNote: English Version follows the Bangladesh national curriculum and NCTB textbooks, taught in English. It is not Cambridge or Pearson Edexcel English Medium education, and the qualifications are SSC and HSC.
+  levels: [Class 1–5, Class 6–8, SSC, HSC]
+  goals: [foundations, exams]
+  formats: { oneToOne: available, smallGroup: enquire }
+  faqs:
+    - q: How is English Version different from English Medium?
+      a: English Version students follow the Bangladesh national curriculum and sit SSC and HSC, with lessons and textbooks in English. English Medium students follow an international board such as Cambridge or Pearson Edexcel.
+    - q: Can a mentor explain in Bangla when needed?
+      a: Yes, if the student prefers. Written work and examination practice stay in English, as the student will answer in English.
+
+- id: ielts
+  name: IELTS
+  menuLabel: IELTS
+  kind: test
+  status: offered
+  order: 4
+  plate: ring
+  summary: Preparation for IELTS Academic and General Training across all four skills.
+  lead: Focused IELTS preparation that starts with a diagnostic, builds each skill with targeted feedback and follows a realistic study plan.
+  audience: Students and adults preparing for study, work or migration requirements that ask for an IELTS score.
+  modules:
+    - { name: IELTS Academic, status: available }
+    - { name: IELTS General Training, status: available }
+  focus:
+    - { name: Listening, text: "Strategies for following accents, note completion and maintaining concentration across all four parts." }
+    - { name: Reading, text: "Skimming, scanning and handling question types such as matching headings and true, false or not given." }
+    - { name: Writing, text: "Task-by-task structure, coherence, vocabulary range and grammatical accuracy, with detailed feedback on each script." }
+    - { name: Speaking, text: "Fluency, pronunciation and developing answers, practised in conditions close to the real test." }
+  includes:
+    - Diagnostic assessment to identify the starting point in each skill.
+    - Targeted feedback that explains what would lift each answer.
+    - A study plan built around the test date and target band.
+    - Mock practice where available, with review afterwards.
+  goals: [test]
+  formats: { oneToOne: available, smallGroup: enquire }
+  faqs:
+    - q: Can you guarantee a band score?
+      a: No one can honestly guarantee a score. We assess the starting point, explain what improvement requires and give clear feedback, but results depend on practice, time and the test itself.
+    - q: How long does preparation take?
+      a: It depends on the current level, the target band and how much time the student can commit. We suggest a plan after the diagnostic.
+
+- id: sat
+  name: SAT
+  menuLabel: SAT
+  kind: test
+  status: offered
+  order: 5
+  plate: bars
+  summary: Diagnostic-led preparation for the SAT Reading and Writing and Math sections.
+  lead: SAT preparation that begins with a diagnostic, builds the specific skills each section tests and adds timed practice and strategy.
+  audience: Students applying to universities that request or consider SAT scores.
+  modules:
+    - { name: Reading and Writing, status: enquire }
+    - { name: Math, status: enquire }
+  focus:
+    - { name: Reading and Writing, text: "Reading comprehension, vocabulary in context, grammar and the expression of ideas." }
+    - { name: Math, text: "Algebra, problem solving and data analysis, advanced mathematics and geometry, with efficient methods." }
+  includes:
+    - Diagnostic practice to identify strengths and priorities.
+    - Targeted skill development for each section.
+    - Timed practice to build pace and accuracy.
+    - Examination strategy, including pacing and question selection.
+  goals: [test, admissions]
+  formats: { oneToOne: enquire, smallGroup: enquire }
+  faqs:
+    - q: Do you guarantee a score improvement?
+      a: No. We set out a plan based on the diagnostic and give focused feedback, but score changes depend on the student's starting point, practice and test conditions.
+    - q: When should a student start?
+      a: Ideally several months before the planned test date, so there is time for skill building as well as timed practice. Tell us the date and we will advise.
+
+- id: spoken-english
+  name: Spoken English
+  menuLabel: Spoken English
+  kind: skills
+  status: offered
+  order: 6
+  plate: wave
+  summary: Conversation, fluency, pronunciation and confidence for students and adults.
+  lead: Spoken English mentorship that builds the confidence to speak clearly in everyday, academic and professional situations.
+  audience: Students and adults who understand English but want to speak more fluently and confidently.
+  focus:
+    - { name: Everyday conversation, text: "Natural responses in common situations, from introductions to discussions." }
+    - { name: Fluency and confidence, text: "Speaking at length with less hesitation, through guided practice and gradual challenge." }
+    - { name: Pronunciation, text: "Clear sounds, stress and intonation, so speech is easy to follow." }
+    - { name: Vocabulary, text: "Useful, accurate vocabulary for the situations the learner actually faces." }
+    - { name: Listening, text: "Understanding different speakers and responding appropriately." }
+    - { name: Academic or professional communication, text: "Presentations, interviews and meetings, where offered for the learner's needs.", status: enquire }
+  includes:
+    - An initial conversation to understand goals and current confidence.
+    - Regular speaking practice with specific, kind feedback.
+    - Short tasks between classes to keep momentum.
+  goals: [fluency]
+  formats: { oneToOne: available, smallGroup: enquire }
+  faqs:
+    - q: Is this suitable for adults?
+      a: Yes. Spoken English mentorship is planned around the learner's goals, whether they are a student or a working adult.
+    - q: How quickly will speaking improve?
+      a: It varies with the starting level and how often the learner practises. We avoid fixed timelines and review progress together regularly.
+
+- id: admissions-preparation
+  name: Admissions preparation
+  menuLabel: Admissions preparation
+  kind: enquire
+  status: enquire
+  order: 7
+  plate: path
+  summary: Preparation for school or university admission tests, arranged where a suitable mentor is available.
+  lead: Support for specific admission tests and interviews, arranged individually where we can confirm a suitable mentor.
+  audience: Students preparing for a particular school or university admission process.
+  goals: [admissions]
+  formats: { oneToOne: enquire, smallGroup: enquire }
+  faqs:
+    - q: Which admission tests do you support?
+      a: This depends on mentor availability for the specific test. Tell us the institution and test, and we will confirm whether we can help before anything is arranged.

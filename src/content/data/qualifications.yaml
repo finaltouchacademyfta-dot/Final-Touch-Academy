@@ -1,0 +1,158 @@
+# ------------------------------------------------------------------
+# English Medium qualifications and the subjects that are valid for each.
+# A subject only appears under a qualification if it is listed here, so
+# invalid combinations can never be displayed.
+#
+# status:   available = FTA currently has mentor availability (book a demo)
+#           enquire   = offered by the board; FTA availability to be confirmed
+#
+# Verified against official board listings (December 2026). Syllabus codes,
+# papers and units are intentionally NOT published until the academy has
+# checked them against the current syllabus for each examination session.
+# ------------------------------------------------------------------
+- id: primary
+  name: Primary
+  shortName: Primary
+  board: School curriculum
+  stage: primary
+  order: 1
+  summary: Steady foundations in reading, writing, number sense and early science, aligned with the student's own school curriculum.
+  examSeries: []
+  subjects:
+    - { subject: english, title: English, status: available }
+    - { subject: mathematics, title: Mathematics, status: available }
+    - { subject: science, title: Science, status: available }
+    - { subject: bangla, title: Bangla, status: enquire }
+
+- id: lower-secondary
+  name: Lower Secondary
+  shortName: Lower Secondary
+  board: School curriculum
+  stage: lower-secondary
+  order: 2
+  summary: The years before IGCSE, O Level or International GCSE, where secure foundations make later examination study far less stressful.
+  examSeries: []
+  subjects:
+    - { subject: english, title: English, status: available }
+    - { subject: mathematics, title: Mathematics, status: available }
+    - { subject: science, title: Science, status: available }
+    - { subject: bangla, title: Bangla, status: enquire }
+
+- id: cambridge-igcse
+  name: Cambridge IGCSE
+  shortName: IGCSE
+  board: Cambridge
+  stage: secondary
+  order: 3
+  summary: Cambridge International's two-year secondary qualification, usually taken around ages 14 to 16.
+  examSeries: [June, November]
+  seriesNote: Cambridge offers June and November series. We confirm the right series for each subject.
+  subjects:
+    - { subject: mathematics, title: Mathematics, status: available }
+    - { subject: mathematics, title: Additional Mathematics, status: enquire }
+    - { subject: english, title: English – First Language, status: enquire }
+    - { subject: english, title: English as a Second Language, status: enquire }
+    - { subject: english, title: Literature in English, status: enquire }
+    - { subject: physics, title: Physics, status: available }
+    - { subject: chemistry, title: Chemistry, status: available }
+    - { subject: biology, title: Biology, status: enquire }
+    - { subject: computing, title: Computer Science, status: enquire }
+    - { subject: computing, title: Information and Communication Technology, status: enquire }
+    - { subject: accounting, title: Accounting, status: enquire }
+    - { subject: business, title: Business Studies, status: enquire }
+    - { subject: economics, title: Economics, status: enquire }
+
+- id: cambridge-o-level
+  name: Cambridge O Level
+  shortName: O Level
+  board: Cambridge
+  stage: secondary
+  order: 4
+  summary: Cambridge International's O Level qualification, widely taken in Bangladesh as a distinct alternative to Cambridge IGCSE.
+  examSeries: [June, November]
+  seriesNote: Cambridge offers June and November series. We confirm the right series for each subject.
+  subjects:
+    - { subject: mathematics, title: Mathematics (Syllabus D), status: enquire }
+    - { subject: mathematics, title: Additional Mathematics, status: enquire }
+    - { subject: english, title: English Language, status: available }
+    - { subject: english, title: Literature in English, status: enquire }
+    - { subject: physics, title: Physics, status: enquire }
+    - { subject: chemistry, title: Chemistry, status: enquire }
+    - { subject: biology, title: Biology, status: enquire }
+    - { subject: computing, title: Computer Science, status: enquire }
+    - { subject: accounting, title: Accounting, status: enquire }
+    - { subject: business, title: Business Studies, status: enquire }
+    - { subject: economics, title: Economics, status: enquire }
+
+- id: edexcel-international-gcse
+  name: Pearson Edexcel International GCSE
+  shortName: International GCSE
+  board: Pearson Edexcel
+  stage: secondary
+  order: 5
+  summary: Pearson Edexcel's International GCSE (9–1), a separate qualification from Cambridge IGCSE with its own specifications and papers.
+  examSeries: [May/June, November]
+  seriesNote: Series availability differs by subject. We confirm the right series for your subject.
+  subjects:
+    - { subject: mathematics, title: Mathematics A, status: enquire }
+    - { subject: mathematics, title: Mathematics B, status: enquire }
+    - { subject: mathematics, title: Further Pure Mathematics, status: enquire }
+    - { subject: english, title: English Language A, status: enquire }
+    - { subject: english, title: English Language B, status: enquire }
+    - { subject: english, title: English Literature, status: enquire }
+    - { subject: physics, title: Physics, status: enquire }
+    - { subject: chemistry, title: Chemistry, status: enquire }
+    - { subject: biology, title: Biology, status: enquire }
+    - { subject: computing, title: Computer Science, status: enquire }
+    - { subject: computing, title: ICT, status: enquire }
+    - { subject: accounting, title: Accounting, status: enquire }
+    - { subject: business, title: Business, status: enquire }
+    - { subject: economics, title: Economics, status: enquire }
+
+- id: cambridge-as-a-level
+  name: Cambridge International AS & A Level
+  shortName: AS & A Level
+  board: Cambridge
+  stage: advanced
+  order: 6
+  summary: Cambridge International's advanced qualification for ages 16 to 19, taken as AS Level or as a full A Level.
+  examSeries: [June, November]
+  seriesNote: Cambridge offers June and November series. We confirm the right series for each subject.
+  subjects:
+    - { subject: mathematics, title: Mathematics, status: available }
+    - { subject: mathematics, title: Further Mathematics, status: enquire }
+    - { subject: physics, title: Physics, status: available }
+    - { subject: chemistry, title: Chemistry, status: available }
+    - { subject: biology, title: Biology, status: enquire }
+    - { subject: english, title: English Language, status: enquire }
+    - { subject: english, title: Literature in English, status: enquire }
+    - { subject: accounting, title: Accounting, status: enquire }
+    - { subject: business, title: Business, status: enquire }
+    - { subject: economics, title: Economics, status: enquire }
+    - { subject: computing, title: Computer Science, status: enquire }
+    - { subject: computing, title: Information Technology, status: enquire }
+    - { subject: psychology, title: Psychology, status: enquire }
+
+- id: edexcel-ial
+  name: Pearson Edexcel International Advanced Level
+  shortName: International A Level
+  board: Pearson Edexcel
+  stage: advanced
+  order: 7
+  summary: Pearson Edexcel's modular International AS and A Level, assessed unit by unit across the year.
+  examSeries: [January, May/June, October]
+  seriesNote: Pearson offers January, May/June and October series, but some units sit only in certain series. We confirm this for each subject.
+  subjects:
+    - { subject: mathematics, title: Mathematics, status: available }
+    - { subject: mathematics, title: Further Mathematics, status: enquire }
+    - { subject: mathematics, title: Pure Mathematics, status: enquire }
+    - { subject: physics, title: Physics, status: enquire }
+    - { subject: chemistry, title: Chemistry, status: enquire }
+    - { subject: biology, title: Biology, status: enquire }
+    - { subject: english, title: English Language, status: enquire }
+    - { subject: english, title: English Literature, status: enquire }
+    - { subject: accounting, title: Accounting, status: enquire }
+    - { subject: business, title: Business, status: enquire }
+    - { subject: economics, title: Economics, status: enquire }
+    - { subject: computing, title: Information Technology, status: enquire }
+    - { subject: psychology, title: Psychology, status: enquire }
