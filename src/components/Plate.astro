@@ -1,0 +1,29 @@
+---
+/** Small original line illustrations for each programme family (decorative). */
+interface Props { type: string; class?: string }
+const { type, class: cls } = Astro.props;
+const grid = Array.from({ length: 13 }, (_, i) => `<path d="M${i * 20} 0V150"/>`).join('') + Array.from({ length: 8 }, (_, i) => `<path d="M0 ${i * 20 + 10}H240"/>`).join('');
+const lines = Array.from({ length: 6 }, (_, i) => `<path d="M24 ${30 + i * 20}H216"/>`).join('');
+const art: Record<string, string> = {
+  grid: `<g class="faint">${grid}</g><path class="accent" d="M18 128C60 128 74 26 120 26s60 102 102 102"/><circle class="dot" cx="120" cy="26" r="3.5"/><path class="soft" d="M18 128H222"/>`,
+  lines: `<g class="faint">${lines}</g><path class="soft" d="M54 14V140"/><path class="accent" d="M66 50c8-6 16 6 24 0s16 6 24 0 16 6 24 0M66 70c10-5 20 5 30 0s20 5 30 0"/>`,
+  'lines-dual': `<g class="faint">${lines}</g><path class="soft" d="M120 14V140"/><path class="accent" d="M34 50h64M34 70h48M142 50h64M142 70h40"/><circle class="dot" cx="120" cy="60" r="3.5"/>`,
+  ring: `<circle class="faint" cx="120" cy="75" r="50"/><path class="accent" d="M120 25a50 50 0 0 1 50 50"/><path class="soft" d="M170 75a50 50 0 0 1-50 50M120 125a50 50 0 0 1-50-50M70 75a50 50 0 0 1 50-50"/><circle class="dot" cx="120" cy="75" r="3.5"/>`,
+  bars: `<path class="faint" d="M30 126H210"/><rect class="soft" x="58" y="58" width="44" height="68" rx="4"/><rect class="accent-fill" x="138" y="34" width="44" height="92" rx="4"/><path class="accent" d="M44 30h40"/><circle class="faint" cx="200" cy="34" r="12"/><path class="soft" d="M200 26v8l5 3"/>`,
+  wave: `<path class="faint" d="M16 75H224"/><path class="accent" d="M16 75c10 0 10-30 20-30s10 60 20 60 10-80 20-80 10 100 20 100 10-70 20-70 10 40 20 40 10-20 20-20 10 10 20 10 10-4 20-4h26"/>`,
+  path: `<path class="soft" d="M24 120c40 0 40-40 80-40s40-40 80-40h32" stroke-dasharray="4 6"/><circle class="dot" cx="24" cy="120" r="4"/><circle class="faint" cx="104" cy="80" r="6"/><circle class="faint" cx="184" cy="40" r="6"/><path class="accent" d="M212 30l8 10-8 10"/>`,
+};
+---
+<div class={`plate ${cls ?? ''}`} aria-hidden="true">
+  <svg viewBox="0 0 240 150" fill="none" stroke-linecap="round" stroke-linejoin="round" set:html={art[type] ?? art.path} />
+</div>
+<style>
+  .plate { position: relative; overflow: hidden; border-radius: var(--r-s); background: radial-gradient(120% 90% at 70% 10%, rgba(var(--gold-rgb), 0.08), transparent 60%), var(--surface-lo); border: 1px solid var(--line); aspect-ratio: 8 / 5; }
+  .plate svg { width: 100%; height: 100%; transition: transform 0.9s var(--ease); }
+  .plate :global(.faint) { stroke: rgba(241, 234, 219, 0.07); stroke-width: 1; }
+  .plate :global(.soft) { stroke: rgba(var(--gold-rgb), 0.35); stroke-width: 1.2; }
+  .plate :global(.accent) { stroke: var(--gold); stroke-width: 1.6; }
+  .plate :global(.accent-fill) { fill: rgba(var(--gold-rgb), 0.16); stroke: var(--gold); stroke-width: 1.2; }
+  .plate :global(.dot) { fill: var(--gold); stroke: none; }
+  :global(.zoom-host:hover) .plate svg, :global(.zoom-host:focus-visible) .plate svg { transform: scale(1.05); }
+</style>

@@ -1,0 +1,225 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import FaqList from '../../components/FaqList.astro';
+import Icon from '../../components/Icon.astro';
+import { getSubjects, getSite, getMentors, getProgrammes, qualificationsForSubject, nationalForSubject, demoLink, slug } from '../../lib/data';
+import { waLink, waSubjectMessage } from '../../lib/whatsapp';
+
+export async function getStaticPaths() {
+  const subjects = await getSubjects();
+  return subjects.filter((s) => s.data.page).map((s) => ({ params: { subject: s.id }, props: { id: s.id } }));
+}
+const { id } = Astro.props as { id: string };
+const [subjects, site, mentors, programmes] = await Promise.all([getSubjects(), getSite(), getMentors(), getProgrammes()]);
+const s = subjects.find((x) => x.id === id)!;
+const d = s.data;
+const offered = await qualificationsForSubject(id);
+const national = await nationalForSubject(id);
+const relevantMentors = mentors.filter((m) => m.data.subjects.some((x) => x.id === id));
+const anyAvailable = offered.some((o) => o.entries.some((e) => e.status === 'available')) || national.some((n) => n.status === 'available');
+const boards = [...new Set(offered.map((o) => o.q.data.board).filter((b) => b !== 'School curriculum'))];
+const wa = waLink(site.contact.whatsapp?.e164, waSubjectMessage(d.name));
+const oneToOne = programmes.find((p) => p.id === 'cambridge-edexcel')?.data.formats.oneToOne ?? 'enquire';
+const sessions = [
+  { t: 'Understand', x: 'A short check of what the student already knows, then a clear explanation adjusted to how they think.' },
+  { t: 'Practise', x: 'Guided questions while the mentor follows the student\'s reasoning, then independent attempts.' },
+  { t: 'Apply', x: 'Unfamiliar and examination-style questions once the idea is secure.' },
+  { t: 'Review', x: 'A recap of what changed today, and what the homework is for.' },
+];
+const faqSchema = d.faqs.length ? [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: d.faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) }] : [];
+const nationalPages = [...new Set(national.map((n) => n.levelId))];
+import { t } from '../../lib/copy';
+---
+<BaseLayout
+  title={`${d.name} mentorship`}
+  description={`One to one online ${d.name} mentorship from Final Touch Academy. ${d.lead}`.slice(0, 300)}
+  breadcrumbs={[{ label: 'Programmes', href: '/programmes/' }, { label: d.name, href: `/subjects/${s.id}/` }]}
+  schema={faqSchema}
+>
+  <section class="subj-hero">
+    <div class="container">
+      <div class="subj-hero-inner">
+        <h1 class="brand-heading subj-title">{d.name}</h1>
+        <p class="lead">{d.lead}</p>
+        {boards.length > 0 && <p class="subj-boards">Examination boards: {boards.join(' and ')}{national.length > 0 && ', plus the Bangladesh national curriculum'}</p>}
+        <div class="btn-row">
+          <a class="btn btn-primary" href={`/book-a-demo/?subject=${slug(d.name)}${anyAvailable ? '' : '&availability=check'}`}>{anyAvailable ? 'Book a Demo' : 'Enquire About Availability'}</a>
+          {wa && <a class="btn btn-secondary" href={wa} rel="noopener"><Icon name="whatsapp" />{t("page.subjects.subject.discuss-this-subject-on-whatsapp", "Discuss This Subject on WhatsApp")}</a>}
+        </div>
+        <p class="tiny muted">{t("page.subjects.subject.whatsapp-opens-with-a-short", "WhatsApp opens with a short message ready to send. Nothing is sent until you press Send.")}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight" aria-labelledby="offered">
+    <div class="container">
+      <h2 class="title" id="offered">{t("page.subjects.subject.qualifications-and-availability", "Qualifications and availability")}</h2>
+      <p class="muted offered-intro">{t("page.subjects.subject.boards-use-their-own-subject", "Boards use their own subject titles. A subject is listed under a qualification only where the board offers it, and availability shows whether we currently have a suitable mentor.")}</p>
+      <div class="offered">
+        {offered.map(({ q, entries }) => (
+          <div class="off-row">
+            <div><p class="off-board">{q.data.board === 'School curriculum' ? 'School years' : q.data.board}</p><p class="off-qual"><a href={`/programmes/cambridge-edexcel/#${q.id}`}>{q.data.name}</a></p></div>
+            <ul>
+              {entries.map((e) => (
+                <li>
+                  <span class="off-title">{e.title}</span>
+                  <span class={`status status--${e.status}`}>{e.status === 'available' ? 'Mentor available' : 'To be confirmed'}</span>
+                  <a class="off-link small" href={demoLink('cambridge-edexcel', q.id, slug(e.title), e.status === 'enquire')}>{e.status === 'available' ? 'Book a Demo' : 'Enquire About Availability'}<span class="sr-only"> for {e.title}, {q.data.name}</span></a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+        {national.length > 0 && (
+          <div class="off-row">
+            <div><p class="off-board">{t("page.subjects.subject.bangladesh-national-curriculum", "Bangladesh national curriculum")}</p><p class="off-qual">{t("page.subjects.subject.bangla-medium-and-english-version", "Bangla Medium and English Version")}</p></div>
+            <ul>
+              {nationalPages.map((lid) => {
+                const rows = national.filter((n) => n.levelId === lid); const n0 = rows[0]; return (
+                  <li>
+                    <span class="off-title">{n0.level} ({n0.classes}): {[...new Set(rows.map((r) => r.title))].join(', ')}</span>
+                    <span class={`status status--${rows.some((r) => r.status === 'available') ? 'available' : 'enquire'}`}>{rows.some((r) => r.status === 'available') ? 'Mentor available' : 'To be confirmed'}</span>
+                    <span class="off-link small"><a href={`/programmes/bangla-medium/#${lid}`}>{t("page.subjects.subject.bangla-medium", "Bangla Medium")}</a> {t("page.subjects.subject.or", "or")} <a href={`/programmes/english-version/#${lid}`}>{t("page.subjects.subject.english-version", "English Version")}</a></span>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        )}
+      </div>
+      <p class="small muted codes-note"><Icon name="info" size={18} />{t("page.subjects.subject.syllabus-codes-examination-sessions-and", "Syllabus codes, examination sessions and paper details are confirmed with you against the board's current documents before mentorship begins.")}</p>
+    </div>
+  </section>
+
+  <section class="section section--alt">
+    <div class="container split--even split">
+      <div>
+        <h2 class="title">{t("page.subjects.subject.who-this-is-for", "Who this is for")}</h2>
+        <ul class="tick-list spaced">{d.whoFor.map((x) => <li>{x}</li>)}</ul>
+      </div>
+      <div>
+        <h2 class="title">{t("page.subjects.subject.typical-challenges", "Typical challenges")}</h2>
+        <ul class="challenge-list">{d.challenges.map((x) => <li>{x}</li>)}</ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="split">
+        <div class="stack" style="--stack: 16px">
+          <h2 class="brand-heading statement">{t("page.subjects.subject.what-the-mentorship-covers", "What the mentorship covers.")}</h2>
+          {d.note && <aside class="subj-note"><Icon name="info" size={20} /><p>{d.note}</p></aside>}
+        </div>
+        <ol class="covers">{d.covers.map((x) => <li>{x}</li>)}</ol>
+      </div>
+
+      <div class="how" aria-labelledby="how-title">
+        <h2 class="title" id="how-title">{t("page.subjects.subject.how-sessions-work", "How sessions work")}</h2>
+        <ol class="how-steps">
+          {sessions.map((x) => <li><h3>{x.t}</h3><p>{x.x}</p></li>)}
+        </ol>
+        <p class="small muted">{t("page.subjects.subject.session-length-is-agreed-according", "Session length is agreed according to the programme and the learner's needs. Our usual arrangement is three classes per week per subject, twelve per monthly cycle, unless an individual arrangement is approved.")}</p>
+      </div>
+
+      <div class="detail-grid">
+        <div class="detail">
+          <h2 class="title">{t("page.subjects.subject.foundation-support", "Foundation support")}</h2>
+          <p>{d.foundation}</p>
+        </div>
+        <div class="detail">
+          <h2 class="title">{t("page.subjects.subject.examination-practice-and-technique", "Examination practice and technique")}</h2>
+          <ul class="tick-list">{d.examPractice.map((x) => <li>{x}</li>)}</ul>
+        </div>
+        <div class="detail">
+          <h2 class="title">{t("page.subjects.subject.homework-and-feedback", "Homework and feedback")}</h2>
+          <p>{d.homework}</p>
+        </div>
+        <div class="detail">
+          <h2 class="title">{t("page.subjects.subject.progress-tracking", "Progress tracking")}</h2>
+          <p>{t("page.subjects.subject.mentors-keep-notes-on-what", "Mentors keep notes on what is secure and what needs work. Progress reports are published to the FTA portal where enabled, and our team keeps guardians informed.")}</p>
+          <a class="text-link small" href="/approach/#portal">{t("page.subjects.subject.about-the-fta-portal", "About the FTA portal")}</a>
+        </div>
+        <div class="detail">
+          <h2 class="title">{t("page.subjects.subject.teaching-format", "Teaching format")}</h2>
+          <p>One to one online{oneToOne === 'available' ? '' : ', subject to availability'}. Small groups are offered only when a group is confirmed and open for admission.</p>
+        </div>
+        <div class="detail">
+          <h2 class="title">{t("page.subjects.subject.mentors", "Mentors")}</h2>
+          {relevantMentors.length > 0 ? (
+            <ul class="mini-mentors">{relevantMentors.map((m) => <li>{m.data.name}</li>)}</ul>
+          ) : (
+            <p>{t("page.subjects.subject.we-suggest-a-mentor-after", "We suggest a mentor after understanding the student's needs and the demo. Approved mentor profiles will appear here.")}</p>
+          )}
+          <a class="text-link small" href="/mentors/">{t("page.subjects.subject.how-we-select-mentors", "How we select mentors")}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {d.faqs.length > 0 && (
+    <section class="section section--alt">
+      <div class="container split">
+        <h2 class="brand-heading statement">{d.name} questions.</h2>
+        <FaqList items={d.faqs.map((f) => ({ q: f.q, a: f.a }))} />
+      </div>
+    </section>
+  )}
+
+  <CtaBand title={`Discuss ${d.name} for your student.`} waText={waSubjectMessage(d.name)} />
+</BaseLayout>
+
+<style>
+  .subj-hero { padding: clamp(32px, 5vw, 64px) 0 clamp(24px, 3vw, 40px); position: relative; overflow: hidden; }
+  .subj-hero::before { content: ''; position: absolute; right: -8%; top: -50%; width: 56vw; max-width: 720px; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, rgba(var(--gold-rgb), 0.1), transparent 70%); pointer-events: none; }
+  .subj-hero-inner { position: relative; max-width: 820px; display: grid; gap: 20px; }
+  .subj-title { font-size: clamp(2.3rem, 5vw, 3.9rem); line-height: 1.08; }
+  .subj-boards { color: var(--gold-soft); margin: 0; }
+  .subj-hero-inner .tiny { margin: -6px 0 0; }
+  .offered-intro { max-width: 68ch; margin: 12px 0 28px; }
+  .offered { border-top: 1px solid var(--line-2); }
+  .off-row { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 20px 40px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+  .off-board { font-size: 0.84rem; color: var(--gold); margin: 0 0 4px; }
+  .off-qual { margin: 0; font-weight: 600; color: var(--ivory); }
+  .off-qual a:hover { color: var(--gold-soft); }
+  .off-row ul { list-style: none; display: grid; gap: 10px; }
+  .off-row li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px 20px; align-items: center; }
+  .off-title { color: var(--text); }
+  .off-link { color: var(--gold-soft); text-align: right; min-width: 11ch; }
+  .off-link a { text-decoration: underline; text-decoration-color: var(--gold-line); text-underline-offset: 0.2em; }
+  a.off-link { text-decoration: underline; text-decoration-color: var(--gold-line); text-underline-offset: 0.2em; }
+  .codes-note { display: flex; gap: 10px; margin-top: 18px; max-width: 70ch; }
+  .codes-note :global(svg), .subj-note :global(svg) { color: var(--gold); flex: none; margin-top: 2px; }
+  .spaced { margin-top: 22px; }
+  .challenge-list { list-style: none; display: grid; gap: 0; margin-top: 22px; }
+  .challenge-list li { padding: 14px 0; border-bottom: 1px solid var(--line); color: var(--text); }
+  .challenge-list li:first-child { border-top: 1px solid var(--line); }
+  .subj-note { display: flex; gap: 12px; padding: 16px 18px; border: 1px solid var(--gold-hair); border-radius: var(--r-s); background: rgba(var(--gold-rgb), 0.04); font-size: 0.95rem; }
+  .subj-note p { margin: 0; }
+  .covers { list-style: none; counter-reset: c; display: grid; gap: 0; }
+  .covers li { counter-increment: c; position: relative; padding: 18px 0 18px 56px; border-bottom: 1px solid var(--line); color: var(--ivory); font-size: 1.05rem; }
+  .covers li::before { content: counter(c, decimal-leading-zero); position: absolute; left: 0; top: 19px; font-family: var(--font-brand); font-size: 0.95rem; color: var(--gold); }
+  .how { margin-top: clamp(56px, 7vw, 96px); }
+  .how h2 { margin-bottom: 22px; }
+  .how-steps { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin-bottom: 18px; }
+  .how-steps li { position: relative; padding: 22px 22px 18px 0; border-top: 1px solid var(--line-2); }
+  .how-steps li::before { content: ''; position: absolute; left: 0; top: -4px; width: 7px; height: 7px; border-radius: 50%; background: var(--gold); }
+  .how-steps h3 { font-size: 1.02rem; margin-bottom: 8px; }
+  .how-steps p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+  .detail-grid { margin-top: clamp(56px, 7vw, 96px); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 clamp(24px, 4vw, 48px); }
+  .detail { padding: 26px 0 30px; border-top: 1px solid var(--line); }
+  .detail h2 { font-size: 1.15rem; margin-bottom: 12px; }
+  .detail p { color: var(--text); }
+  .mini-mentors { list-style: none; display: grid; gap: 6px; margin-bottom: 12px; }
+  @media (max-width: 900px) {
+    .off-row { grid-template-columns: minmax(0, 1fr); }
+    .how-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .detail-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 600px) {
+    .off-row li { grid-template-columns: 1fr auto; }
+    .off-link { grid-column: 1 / -1; text-align: left; }
+    .how-steps, .detail-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

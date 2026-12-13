@@ -1,0 +1,54 @@
+---
+import Icon from './Icon.astro';
+import { getApproach, getSite } from '../lib/data';
+const [{ portal }, site] = await Promise.all([getApproach(), getSite()]);
+import { t } from '../lib/copy';
+---
+<div class="portal split" id="portal">
+  <div class="stack" style="--stack: 20px">
+    <h2 class="brand-heading statement">{t("portal-preview.follow-progress-between-classes", "Follow progress between classes.")}</h2>
+    <p class="lead">{t("portal-preview.enrolled-families-use-the-fta", "Enrolled families use the FTA portal, our private platform, alongside regular updates from our team. Depending on what is enabled for an account, it can show:")}</p>
+    <ul class="tick-list">{portal.map((p) => <li>{p}</li>)}</ul>
+    <p class="muted small">{t("portal-preview.features-vary-by-account-and", "Features vary by account and are confirmed when you enrol. The website links to the portal; it does not hold any student records.")}</p>
+    <div class="btn-row"><a class="btn btn-secondary" href={site.portalUrl} rel="noopener"><Icon name="login" />{t("portal-preview.portal-login", "Portal Login")}</a></div>
+  </div>
+  <figure class="pp-figure" data-reveal>
+    <div class="pp-window edge" aria-hidden="true">
+      <div class="pp-bar"><span></span><span></span><span></span><em>{t("portal-preview.my-finaltouch-academy", "my.finaltouch.academy")}</em></div>
+      <div class="pp-body">
+        <div class="pp-side"><b></b><i></i><i></i><i></i><i></i></div>
+        <div class="pp-main">
+          <div class="pp-row"><div class="pp-tile"><small>{t("portal-preview.this-week", "This week")}</small><strong>{t("portal-preview.timetable", "Timetable")}</strong><span class="pp-lines"><i></i><i></i><i></i></span></div><div class="pp-tile"><small>{t("portal-preview.cycle", "Cycle")}</small><strong>{t("portal-preview.attendance", "Attendance")}</strong><span class="pp-dots">{Array.from({ length: 12 }, (_, i) => <i class={i < 7 ? 'on' : ''}></i>)}</span></div></div>
+          <div class="pp-tile pp-wide"><small>{t("portal-preview.published-report", "Published report")}</small><strong>{t("portal-preview.progress-summary", "Progress summary")}</strong><svg viewBox="0 0 300 70" fill="none"><path d="M0 58 50 52 100 46 150 40 200 30 250 26 300 18" stroke="currentColor" stroke-width="1.5"/></svg></div>
+          <div class="pp-row"><div class="pp-tile"><small>{t("portal-preview.homework", "Homework")}</small><strong>{t("portal-preview.due-items", "Due items")}</strong><span class="pp-lines"><i></i><i></i></span></div><div class="pp-tile"><small>{t("portal-preview.records", "Records")}</small><strong>{t("portal-preview.payments", "Payments")}</strong><span class="pp-lines"><i></i><i></i></span></div></div>
+        </div>
+      </div>
+    </div>
+    <figcaption class="tiny muted">{t("portal-preview.illustrative-preview-with-placeholder-content", "Illustrative preview with placeholder content. It is not a screenshot and contains no real student information.")}</figcaption>
+  </figure>
+</div>
+<style>
+  .portal { align-items: center; }
+  .pp-figure { margin: 0; }
+  .pp-window { overflow: hidden; --edge-fill: linear-gradient(170deg, var(--surface), var(--surface-lo)); }
+  .pp-bar { display: flex; align-items: center; gap: 6px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+  .pp-bar span { width: 9px; height: 9px; border-radius: 50%; background: var(--surface-3); }
+  .pp-bar em { margin-left: 12px; font-style: normal; font-size: 0.76rem; color: var(--faint); }
+  .pp-body { display: grid; grid-template-columns: 64px 1fr; min-height: 300px; }
+  .pp-side { display: grid; align-content: start; gap: 14px; padding: 18px 16px; border-right: 1px solid var(--line); }
+  .pp-side b { height: 22px; border-radius: 6px; background: var(--gold-hair); }
+  .pp-side i { height: 8px; border-radius: 4px; background: var(--surface-3); }
+  .pp-main { display: grid; gap: 12px; padding: 16px; }
+  .pp-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .pp-tile { display: grid; gap: 6px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+  .pp-tile small { font-size: 0.74rem; color: var(--faint); }
+  .pp-tile strong { font-size: 0.9rem; font-weight: 600; color: var(--text); }
+  .pp-tile svg { color: var(--gold); height: 54px; width: 100%; }
+  .pp-lines { display: grid; gap: 6px; margin-top: 4px; }
+  .pp-lines i { height: 6px; border-radius: 3px; background: var(--surface-3); }
+  .pp-lines i:nth-child(2) { width: 75%; } .pp-lines i:nth-child(3) { width: 55%; }
+  .pp-dots { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+  .pp-dots i { width: 9px; height: 9px; border-radius: 50%; border: 1px solid var(--gold-line); }
+  .pp-dots i.on { background: var(--gold); border-color: var(--gold); }
+  figcaption { margin-top: 12px; }
+</style>

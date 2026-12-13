@@ -1,0 +1,179 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HeroSlider from '../components/HeroSlider.astro';
+import FactsStrip from '../components/FactsStrip.astro';
+import Comparison from '../components/Comparison.astro';
+import BenefitsShowcase from '../components/BenefitsShowcase.astro';
+import AmanahManifesto from '../components/AmanahManifesto.astro';
+import Marquee from '../components/Marquee.astro';
+import StageCarousel from '../components/StageCarousel.astro';
+import Journey from '../components/Journey.astro';
+import FounderSpotlight from '../components/FounderSpotlight.astro';
+import PortalPreview from '../components/PortalPreview.astro';
+import Testimonials from '../components/Testimonials.astro';
+import FaqList from '../components/FaqList.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Icon from '../components/Icon.astro';
+import Pricing from '../components/Pricing.astro';
+import { getSite, getApproach, getFaqs, getHome, getPricing } from '../lib/data';
+
+const [site, approach, faqs, home, pricing] = await Promise.all([getSite(), getApproach(), getFaqs(), getHome(), getPricing()]);
+// Section order and visibility come from home.yaml (editable in the Owner Portal).
+const order = [...new Set(home.sections.filter((x) => x.show).map((x) => x.id))];
+const homeFaqs = faqs.all.filter((f) => f.data.home);
+import { t } from '../lib/copy';
+---
+<BaseLayout title="Home" description={site.description}>
+  {!order.includes('hero') && <h1 class="sr-only">{site.name}</h1>}
+  {order.map((id) => (
+    <Fragment>
+      {id === 'hero' && (
+      <HeroSlider />
+      )}
+      {id === 'facts' && (
+      <FactsStrip />
+      )}
+      {id === 'understanding' && (
+      <section class="section understanding" aria-labelledby="understanding-title">
+        <div class="u-light" aria-hidden="true"></div>
+        <div class="container">
+          <div class="split u-intro">
+            <div>
+              <p class="ornament">{t("page.our-approach", "Our approach")}</p>
+              <h2 class="brand-heading statement u-title champagne" id="understanding-title">{t("page.understanding-comes-before-teaching", "Understanding comes before teaching.")}</h2>
+            </div>
+            <div class="stack" style="--stack: 18px">
+              <p class="lead">{t("page.covering-a-chapter-and-helping", "Covering a chapter and helping a student understand it are not the same thing. A chapter can be finished on schedule while the student is still unsure why a method works, or which method to choose.")}</p>
+              <p>{t("page.our-mentors-begin-by-finding", "Our mentors begin by finding out how a student thinks, where the gaps are and what has already been tried. Then they teach that student, at a pace that lets understanding hold.")}</p>
+            </div>
+          </div>
+          <Comparison />
+          <div class="u-benefits">
+            <div class="u-subhead">
+              <h3 class="u-sub">{t("page.what-this-looks-like-at", "What this looks like at FTA")}</h3>
+              <span class="u-rule" aria-hidden="true"></span>
+            </div>
+            <BenefitsShowcase />
+            <div class="u-foot">
+              <p class="small muted">{t("page.we-do-not-promise-particular", "We do not promise particular grades or instant improvement. We promise careful teaching, honest feedback and steady follow-up.")}</p>
+              <a class="text-link" href="/approach/">{t("page.read-about-our-approach", "Read about our approach")}</a>
+            </div>
+          </div>
+        </div>
+      </section>
+      )}
+      {id === 'manifesto' && (
+      <AmanahManifesto />
+      )}
+      {id === 'marquee' && (
+      <Marquee />
+      )}
+      {id === 'programmes' && (
+      <section class="section programmes" aria-labelledby="programmes-title">
+        <div class="container">
+          <div class="section-head pr-head">
+            <div>
+              <p class="ornament">{t("page.programmes", "Programmes")}</p>
+              <h2 class="brand-heading statement champagne" id="programmes-title">{t("page.programmes-for-each-stage-of", "Programmes for each stage of learning.")}</h2>
+            </div>
+            <p class="lead">{t("page.one-to-one-mentorship-across", "One to one mentorship across international and national curricula, test preparation and spoken English.")}</p>
+          </div>
+          <StageCarousel />
+          <div class="pr-foot">
+            <p class="muted">{t("page.admissions-preparation-is-arranged-on", "Admissions preparation is arranged on enquiry, where a suitable mentor is confirmed.")} <a class="text-link" href="/programmes/admissions-preparation/">{t("page.learn-more", "Learn more")}</a></p>
+            <a class="btn btn-secondary" href="/programmes/"><Icon name="search" />{t("page.search-all-programmes", "Search all programmes")}</a>
+          </div>
+        </div>
+      </section>
+      )}
+      {id === 'journey' && (
+      <section class="section section--alt" aria-labelledby="journey-title">
+        <div class="container">
+          <div class="section-head">
+            <p class="ornament">{t("page.the-student-journey", "The student journey")}</p>
+            <h2 class="brand-heading statement" id="journey-title">{t("page.from-first-message-to-first", "From first message to first class.")}</h2>
+            <p class="lead">{t("page.six-clear-steps-each-confirmed", "Six clear steps, each confirmed with you. Nothing is assumed before we have spoken.")}</p>
+          </div>
+          <Journey />
+        </div>
+      </section>
+      )}
+      {id === 'founder' && (
+      <FounderSpotlight />
+      )}
+      {id === 'mentors' && (
+      <section class="section section--alt" aria-labelledby="mentors-title">
+        <div class="container split mentors-home">
+          <div class="stack" style="--stack: 20px">
+            <p class="ornament">{t("page.mentors", "Mentors")}</p>
+            <h2 class="brand-heading statement" id="mentors-title">{t("page.mentors-chosen-with-care", "Mentors chosen with care.")}</h2>
+            <p class="lead">{t("page.every-mentor-is-reviewed-before", "Every mentor is reviewed before teaching, and every match is made for a reason.")}</p>
+            <p>{t("page.we-suggest-a-mentor-based", "We suggest a mentor based on the student's curriculum and needs, the mentor's availability and what we learn in the demo class. If a match is not right, tell us and we will review it.")}</p>
+            <div class="btn-row"><a class="btn btn-secondary" href="/mentors/">{t("page.find-a-mentor-for-your", "Find a Mentor for Your Needs")}</a></div>
+          </div>
+          <ul class="criteria">
+            {approach.mentorCriteria.map((c) => (
+              <li><Icon name="check" size={20} /><div><p class="c-title">{c.title}</p><p class="c-text">{c.text}</p></div></li>
+            ))}
+          </ul>
+        </div>
+      </section>
+      )}
+      {id === 'portal' && (
+      <section class="section">
+        <div class="container"><PortalPreview /></div>
+      </section>
+      )}
+      {id === 'fees' && (
+      <Pricing />
+      )}
+      {id === 'testimonials' && (
+      <Testimonials />
+      )}
+      {id === 'faq' && (
+      <section class="section section--alt" aria-labelledby="faq-title">
+        <div class="container split">
+          <div class="stack" style="--stack: 18px">
+            <p class="ornament">{t("page.questions", "Questions")}</p>
+            <h2 class="brand-heading statement" id="faq-title">{t("page.questions-families-ask-first", "Questions families ask first.")}</h2>
+            <p class="muted">{t("page.faq-fees-note", "Fees depend on the academic level, subjects and teaching arrangement. {headline}", { headline: pricing.headline })}</p>
+            <a class="text-link" href="/faqs/">{t("page.read-all-faqs", "Read all FAQs")}</a>
+          </div>
+          <FaqList items={homeFaqs.map((f) => ({ q: f.data.q, a: f.data.a }))} />
+        </div>
+      </section>
+      )}
+      {id === 'cta' && (
+      <CtaBand />
+      )}
+    </Fragment>
+  ))}
+</BaseLayout>
+
+<style>
+  .understanding { position: relative; isolation: isolate; overflow: hidden; }
+  .u-light { position: absolute; z-index: -1; inset: 0; pointer-events: none; background: radial-gradient(50% 40% at 80% 34%, rgba(var(--gold-rgb), 0.07), transparent 70%), radial-gradient(40% 30% at 10% 78%, rgba(var(--gold-rgb), 0.05), transparent 70%); }
+  .u-intro { margin-bottom: clamp(40px, 5vw, 64px); align-items: end; }
+  .u-title { margin-top: 14px; }
+  .u-benefits { margin-top: clamp(64px, 8vw, 112px); }
+  .u-subhead { display: flex; align-items: center; gap: 24px; margin-bottom: 28px; }
+  .u-sub { flex: none; font-size: clamp(1.4rem, 2.2vw, 1.85rem); letter-spacing: -0.01em; }
+  .u-rule { flex: 1; height: 1px; background: linear-gradient(90deg, rgba(var(--gold-rgb), 0.55), rgba(var(--gold-rgb), 0.1) 60%, transparent); }
+  .u-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 14px 32px; margin-top: 26px; }
+  .u-foot p { margin: 0; max-width: 70ch; }
+  .programmes { position: relative; overflow: hidden; }
+  .pr-head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 20px 48px; align-items: end; max-width: none; }
+  .pr-head .statement { margin-top: 14px; }
+  .pr-head .lead { margin: 0; }
+  .pr-head { margin-bottom: clamp(20px, 3vw, 36px); }
+  .pr-foot { display: flex; flex-wrap: wrap; gap: 20px; justify-content: space-between; align-items: center; margin-top: clamp(28px, 4vw, 48px); padding-top: 24px; border-top: 1px solid var(--line); }
+  .pr-foot p { margin: 0; }
+  .section-head .ornament + .statement { margin-top: 14px; }
+  .criteria { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; }
+  .criteria li { display: flex; gap: 14px; padding: 18px 0; border-top: 1px solid var(--line); }
+  .criteria :global(svg) { color: var(--gold); flex: none; margin-top: 2px; }
+  .c-title { margin: 0 0 4px; font-weight: 600; color: var(--ivory); }
+  .c-text { margin: 0; color: var(--muted); font-size: 0.94rem; line-height: 1.55; }
+  @media (max-width: 860px) { .pr-head { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 760px) { .criteria { grid-template-columns: minmax(0, 1fr); } }
+</style>

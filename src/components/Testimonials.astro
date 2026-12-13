@@ -1,0 +1,54 @@
+---
+/**
+ * Testimonial slider. Renders nothing until genuine, approved testimonials
+ * with written consent exist in src/content/data/testimonials.yaml.
+ */
+import { getTestimonials } from '../lib/data';
+const items = await getTestimonials();
+const many = items.length > 1;
+import { t } from '../lib/copy';
+---
+{items.length > 0 && (
+  <section class="section section--alt testimonials" aria-labelledby="testimonials-title">
+    <div class="container narrow">
+      <div class="tm" data-slider data-autoplay={many ? '9000' : undefined} aria-roledescription={many ? 'carousel' : undefined} aria-label={many ? 'What families say' : undefined}>
+        <p class="ornament">{t("testimonials.families", "Families")}</p>
+        <h2 class="brand-heading statement" id="testimonials-title">{t("testimonials.in-their-words", "In their words.")}</h2>
+        <div class="tm-track" data-live aria-live="off" data-swipe>
+          {items.map((t, i) => (
+            <figure class={`tm-slide${i === 0 ? ' is-active' : ''}`} data-slide role={many ? 'group' : undefined} aria-roledescription={many ? 'slide' : undefined} aria-label={many ? `${i + 1} of ${items.length}` : undefined}>
+              <blockquote><p>{t.data.quote}</p></blockquote>
+              <figcaption><strong>{t.data.name}</strong><span>{t.data.relation}{t.data.programme ? `, ${t.data.programme}` : ''}</span></figcaption>
+            </figure>
+          ))}
+        </div>
+        {many && (
+          <div class="tm-controls" data-controls>
+            <button class="tm-btn" type="button" data-pause aria-label="Pause slideshow">{t("testimonials.ii", "II")}</button>
+            <button class="tm-btn" type="button" data-prev aria-label="Previous testimonial">‹</button>
+            <span class="tm-counter" data-counter aria-hidden="true"></span>
+            <button class="tm-btn" type="button" data-next aria-label="Next testimonial">›</button>
+          </div>
+        )}
+      </div>
+    </div>
+  </section>
+)}
+<style>
+  .tm { text-align: center; }
+  .tm .statement { margin: 14px 0 34px; }
+  .tm-track { display: grid; }
+  .tm-slide { grid-area: 1 / 1; margin: 0; }
+  :global(html.js) .tm .tm-slide { visibility: hidden; opacity: 0; transition: opacity 0.8s var(--ease), visibility 0s linear 0.8s; }
+  :global(html.js) .tm .tm-slide.is-active { visibility: visible; opacity: 1; transition: opacity 0.8s var(--ease); }
+  .tm-slide blockquote { margin: 0; }
+  .tm-slide blockquote p { font-family: var(--font-brand); font-size: clamp(1.3rem, 2.4vw, 1.9rem); line-height: 1.45; color: var(--ivory); }
+  .tm-slide figcaption { display: grid; gap: 4px; margin-top: 18px; color: var(--muted); }
+  .tm-slide figcaption strong { color: var(--gold-soft); font-weight: 600; }
+  .tm-controls { display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 28px; }
+  .tm-btn { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--gold-line); background: transparent; color: var(--ivory); cursor: pointer; }
+  .tm-counter { min-width: 64px; color: var(--muted); font-family: var(--font-brand); }
+</style>
+<script>
+  import '../scripts/slider';
+</script>

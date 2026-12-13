@@ -1,0 +1,65 @@
+---
+/**
+ * The founder's profile on the homepage: a portrait card in depth (the
+ * approved photograph, or a clearly labelled placeholder) beside the name,
+ * role, approved quote and a link to the full message on the About page.
+ * Content comes from src/content/data/leadership.yaml.
+ */
+import Portrait from './Portrait.astro';
+import { getLeadership } from '../lib/data';
+const leaders = await getLeadership();
+const f = leaders.find((l) => l.id === 'founder')?.data ?? leaders[0]?.data;
+import { t } from '../lib/copy';
+---
+{f && (
+  <section class="section spotlight" id="leadership" aria-labelledby="founder-spot-title">
+    <div class="sp-light" aria-hidden="true"></div>
+    <div class="container sp-grid">
+      <div class="sp-visual s3d" data-anim="rise">
+        <div class="s3d-world sp-world" data-tilt>
+          <div class="sp-card edge edge--inner" style="--z: 0px">
+            <Portrait photo={f.photo} alt={f.photoAlt} name={f.name} role={f.role} />
+          </div>
+          <p class="sp-plate glass rim" style="--z: 70px" aria-hidden="true"><span class="brand-heading">{f.name}</span><span>{f.role}</span></p>
+        </div>
+      </div>
+      <div class="sp-body">
+        <p class="ornament">{t("founder-spotlight.our-founder", "Our founder")}</p>
+        <h2 class="brand-heading statement champagne" id="founder-spot-title">{t("founder-spotlight.the-founder-of-final-touch", "The founder of Final Touch Academy.")}</h2>
+        <h3 class="sp-name">{f.name}<span>{f.role}</span></h3>
+        {f.quote && <blockquote class="sp-quote"><p>{f.quote}</p></blockquote>}
+        {f.profile && <p class="sp-profile">{f.profile}</p>}
+        {f.messageLink && <a class="btn btn-secondary" href={f.messageLink}>{t("founder-spotlight.read-the-founder-s-message", "Read the founder's message")}</a>}
+      </div>
+    </div>
+  </section>
+)}
+
+<style>
+  .spotlight { position: relative; overflow: hidden; isolation: isolate; }
+  .sp-light { position: absolute; z-index: -1; inset: 0; pointer-events: none; background: radial-gradient(40% 55% at 24% 50%, rgba(var(--gold-rgb), 0.12), transparent 70%); }
+  .sp-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(36px, 7vw, 110px); align-items: center; }
+  .sp-visual { width: 100%; max-width: 430px; justify-self: center; padding: 24px 0 40px; }
+  .sp-world { --rx0: 5deg; --ry0: 12deg; display: grid; }
+  .sp-card { padding: 12px; }
+  .sp-plate { position: absolute; left: -8%; bottom: 6%; margin: 0; display: grid; gap: 2px; padding: 14px 20px; border-radius: var(--r-s); }
+  .sp-plate span:first-child { font-size: 1.05rem; color: var(--ivory); }
+  .sp-plate span:last-child { font-size: 0.82rem; color: var(--gold-soft); }
+  .sp-body > * + * { margin-top: 20px; }
+  .sp-body .statement { margin-top: 14px; max-width: 18ch; }
+  .sp-name { display: grid; gap: 4px; margin-top: 30px; padding-top: 24px; border-top: 1px solid var(--line); font-size: 1.25rem; }
+  .sp-name span { font-size: 0.95rem; font-weight: 500; color: var(--gold-soft); }
+  .sp-quote { margin: 22px 0 0; padding: 4px 0 4px 22px; border-left: 1px solid var(--gold); }
+  .sp-quote p { margin: 0; font-family: var(--font-brand); font-size: clamp(1.15rem, 1.8vw, 1.5rem); line-height: 1.5; color: var(--ivory); }
+  .sp-profile { color: var(--text); max-width: 58ch; }
+  .sp-body .btn { margin-top: 28px; }
+  @media (max-width: 860px) {
+    .sp-grid { grid-template-columns: minmax(0, 1fr); }
+    .sp-visual { max-width: 340px; order: 2; }
+    .sp-plate { left: 0; }
+  }
+</style>
+
+<script>
+  import '../scripts/tilt';
+</script>

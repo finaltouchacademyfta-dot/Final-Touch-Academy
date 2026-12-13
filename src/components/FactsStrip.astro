@@ -1,0 +1,31 @@
+---
+/** True facts about how mentorship is arranged (no counts of students, results or ratings). */
+const facts = [
+  { n: t("facts.1-1", "1:1"), text: t("facts.one-mentor-and-one-student", "One mentor and one student, online") },
+  { n: t("facts.3", "3"), text: t("facts.classes-a-week-for-each", "Classes a week for each subject, as the usual arrangement") },
+  { n: t("facts.12", "12"), text: t("facts.classes-in-each-monthly-cycle", "Classes in each monthly cycle") },
+  { n: t("facts.7", "7"), text: t("facts.programme-areas-from-class-1", "Programme areas, from Class 1 to A Level, IELTS and SAT") },
+];
+import { t } from '../lib/copy';
+---
+<section class="facts-strip" aria-label="How mentorship is arranged">
+  <div class="container">
+    <hr class="foil-rule" />
+    <ul class="fs-list">
+      {facts.map((f) => (
+        <li data-reveal><span class="fs-num brand-heading foil">{f.n}</span><span class="fs-text">{f.text}</span></li>
+      ))}
+    </ul>
+    <hr class="foil-rule" />
+  </div>
+</section>
+<style>
+  .facts-strip { padding: clamp(8px, 1.5vw, 18px) 0 0; }
+  .fs-list { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .fs-list li { display: flex; align-items: center; gap: 18px; padding: 26px clamp(12px, 2vw, 28px); }
+  .fs-list li + li { border-left: 1px solid var(--line); }
+  .fs-num { font-size: clamp(2.2rem, 3.6vw, 3.1rem); line-height: 1; flex: none; min-width: 1.6ch; }
+  .fs-text { font-size: 0.92rem; line-height: 1.45; color: var(--muted); max-width: 22ch; }
+  @media (max-width: 980px) { .fs-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } .fs-list li:nth-child(3) { border-left: 0; } .fs-list li:nth-child(n + 3) { border-top: 1px solid var(--line); } }
+  @media (max-width: 520px) { .fs-list { grid-template-columns: minmax(0, 1fr); } .fs-list li + li { border-left: 0; border-top: 1px solid var(--line); } }
+</style>

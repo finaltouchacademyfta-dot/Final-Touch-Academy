@@ -1,0 +1,55 @@
+---
+/**
+ * The six steps from first message to first class, as layered cards.
+ * On large screens with motion allowed, motion.ts pins the section and the
+ * cards travel sideways as the visitor scrolls, with a gold line drawing
+ * along the steps. Elsewhere (phones, reduced motion, no JavaScript) the
+ * cards stack on a vertical timeline.
+ */
+import { getApproach } from '../lib/data';
+const { journey } = await getApproach();
+import { t } from '../lib/copy';
+---
+<div class="jr" data-journey>
+  <div class="jr-rail" aria-hidden="true"><i data-journey-line></i></div>
+  <ol class="jr-track" data-journey-track>
+    {journey.map((s, i) => (
+      <li class="jr-step edge" data-anim="card">
+        <span class="jr-node" aria-hidden="true"></span>
+        <span class="jr-num brand-heading" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+        <h3><span class="sr-only">Step {i + 1}: </span>{s.title}</h3>
+        <p>{s.text}</p>
+        <a class="text-link small" href={s.action.href}>{s.action.label}</a>
+      </li>
+    ))}
+  </ol>
+</div>
+<p class="journey-note muted small">{t("journey.completing-a-form-does-not", "Completing a form does not guarantee a mentor, a particular time slot or immediate admission. We confirm each step with you.")}</p>
+
+<style>
+  .jr { position: relative; }
+  .jr-track { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px 22px; }
+  .jr-step { display: grid; align-content: start; padding: 30px 28px 32px; --edge-fill: linear-gradient(165deg, var(--surface-hi), var(--surface) 60%, var(--surface-lo)); }
+  .jr-num { display: block; font-size: clamp(2.2rem, 3.4vw, 3rem); line-height: 1; margin-bottom: 22px; letter-spacing: 0.04em;
+    background: var(--foil); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .jr-step h3 { margin-bottom: 10px; }
+  .jr-step p { color: var(--text); font-size: 0.98rem; margin-bottom: 16px; }
+  .jr-rail, .jr-node { display: none; }
+  .journey-note { margin-top: 26px; }
+
+  /* Horizontal, scroll-driven mode (switched on by motion.ts on large screens). */
+  :global(section.jr-pinned) { overflow: hidden; }
+  .jr[data-mode='h'] { overflow: visible; }
+  .jr[data-mode='h'] .jr-track { display: flex; gap: 28px; width: max-content; padding: 34px 0 30px; will-change: transform; }
+  .jr[data-mode='h'] .jr-step { width: clamp(300px, 27vw, 380px); flex: none; }
+  .jr[data-mode='h'] .jr-rail { display: block; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--line-2); }
+  .jr[data-mode='h'] .jr-rail i { position: absolute; inset: 0; transform-origin: left; transform: scaleX(var(--jr-p, 0)); background: linear-gradient(90deg, #a77a35, #f1dca8 70%, #cda35c); box-shadow: 0 0 12px rgba(231, 201, 138, 0.6); }
+  .jr[data-mode='h'] .jr-node { display: block; position: absolute; top: -40px; left: 28px; width: 11px; height: 11px; border-radius: 50%; border: 1px solid var(--gold); background: var(--bg); transition: background 0.4s, box-shadow 0.4s; }
+  .jr[data-mode='h'] .jr-step.is-on .jr-node { background: var(--gold); box-shadow: 0 0 0 5px rgba(var(--gold-rgb), 0.16), 0 0 16px rgba(231, 201, 138, 0.7); }
+
+  @media (max-width: 900px) {
+    .jr-track { grid-template-columns: minmax(0, 1fr); gap: 22px; padding-left: 34px; position: relative; }
+    .jr-track::before { content: ''; position: absolute; left: 6px; top: 8px; bottom: 8px; width: 1px; background: linear-gradient(180deg, var(--gold), rgba(var(--gold-rgb), 0.15)); }
+    .jr-node { display: block; position: absolute; left: -33px; top: 34px; width: 11px; height: 11px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 5px rgba(var(--gold-rgb), 0.14); }
+  }
+</style>

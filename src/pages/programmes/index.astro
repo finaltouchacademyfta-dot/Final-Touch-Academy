@@ -1,0 +1,225 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageIntro from '../../components/PageIntro.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import Icon from '../../components/Icon.astro';
+import { buildOfferings, getProgrammes, CURRICULA, LEVELS, GOALS, FORMATS } from '../../lib/data';
+
+const [{ offerings, subjectOptions }, programmes] = await Promise.all([buildOfferings(), getProgrammes()]);
+const families = programmes.map((p) => {
+  const items = offerings.filter((o) => o.family === p.id);
+  const groups: { id: string; label: string; items: typeof items }[] = [];
+  for (const o of items) {
+    let g = groups.find((x) => x.id === o.group);
+    if (!g) groups.push((g = { id: o.group, label: o.groupLabel, items: [] }));
+    g.items.push(o);
+  }
+  return { p, groups, count: items.length };
+});
+const subjects = Object.entries(subjectOptions).sort((a, b) => a[1].localeCompare(b[1]));
+const used = (key: 'curriculum' | 'level') => new Set(offerings.map((o) => o[key]));
+const curricula = Object.entries(CURRICULA).filter(([k]) => used('curriculum').has(k));
+const levels = Object.entries(LEVELS).filter(([k]) => used('level').has(k));
+import { t } from '../../lib/copy';
+---
+<BaseLayout
+  title="Programmes"
+  description="Explore one to one online mentorship at Final Touch Academy by curriculum, level, subject and goal: Cambridge, Pearson Edexcel, Bangla Medium, English Version, IELTS, SAT and Spoken English."
+  breadcrumbs={[{ label: 'Programmes', href: '/programmes/' }]}
+>
+  <PageIntro title="Find the right programme" lead="Search by subject, level or qualification, or narrow the list with the filters. Every programme is taught primarily one to one, online." />
+
+  <section class="section section--tight explorer-section">
+    <div class="container">
+      <ul class="families-index" aria-label="Programme families">
+        {families.map(({ p }) => (
+          <li><a href={`/programmes/${p.id}/`} class="interactive">{p.data.menuLabel}{p.data.status === 'enquire' && <span class="tiny muted fi-note">{t("page.programmes.on-enquiry", "On enquiry")}</span>}</a></li>
+        ))}
+      </ul>
+
+      <div class="explorer" id="explorer">
+        <form class="ex-filters panel" role="search" aria-label="Filter programmes" id="ex-form">
+          <div class="field ex-search">
+            <label for="ex-q">{t("page.programmes.search", "Search")}</label>
+            <div class="ex-search-box">
+              <Icon name="search" size={20} />
+              <input class="input" id="ex-q" name="q" type="search" placeholder="For example, Physics or IGCSE" autocomplete="off" />
+            </div>
+          </div>
+          <div class="ex-selects">
+            <div class="field"><label for="ex-curriculum">{t("page.programmes.curriculum", "Curriculum")}</label>
+              <select class="select" id="ex-curriculum" name="curriculum"><option value="">{t("page.programmes.all-curricula", "All curricula")}</option>{curricula.map(([v, l]) => <option value={v}>{l}</option>)}</select></div>
+            <div class="field"><label for="ex-level">{t("page.programmes.academic-level", "Academic level")}</label>
+              <select class="select" id="ex-level" name="level"><option value="">{t("page.programmes.all-levels", "All levels")}</option>{levels.map(([v, l]) => <option value={v}>{l}</option>)}</select></div>
+            <div class="field"><label for="ex-subject">{t("page.programmes.subject", "Subject")}</label>
+              <select class="select" id="ex-subject" name="subject"><option value="">{t("page.programmes.all-subjects", "All subjects")}</option>{subjects.map(([v, l]) => <option value={v}>{l}</option>)}</select></div>
+            <div class="field"><label for="ex-goal">{t("page.programmes.learning-goal", "Learning goal")}</label>
+              <select class="select" id="ex-goal" name="goal"><option value="">{t("page.programmes.any-goal", "Any goal")}</option>{Object.entries(GOALS).map(([v, l]) => <option value={v}>{l}</option>)}</select></div>
+            <div class="field"><label for="ex-format">{t("page.programmes.teaching-format", "Teaching format")}</label>
+              <select class="select" id="ex-format" name="format">
+                <option value="">{t("page.programmes.any-format", "Any format")}</option>
+                <option value="one-to-one">{FORMATS['one-to-one']}, mentor confirmed</option>
+                <option value="small-group">{FORMATS['small-group']}</option>
+              </select></div>
+          </div>
+          <div class="ex-bar">
+            <p class="ex-count" id="ex-count" aria-live="polite">{offerings.length} options across {families.length} programmes</p>
+            <button class="btn btn-ghost btn-sm" type="reset" id="ex-reset">{t("page.programmes.clear-filters", "Clear filters")}</button>
+          </div>
+        </form>
+
+        <div class="ex-legend small" aria-hidden="true">
+          <span class="status status--available">{t("page.programmes.mentor-available", "Mentor available")}</span>
+          <span class="status status--enquire">{t("page.programmes.enquire-about-availability", "Enquire about availability")}</span>
+        </div>
+
+        <div class="ex-results" id="ex-results">
+          {families.map(({ p, groups }) => (
+            <section class="ex-family" data-family={p.id} aria-labelledby={`exf-${p.id}`}>
+              <div class="ex-family-head">
+                <h2 id={`exf-${p.id}`} class="title"><a href={`/programmes/${p.id}/`}>{p.data.name}</a></h2>
+                <p class="muted small">{p.data.summary}</p>
+              </div>
+              <div class="ex-groups">
+                {groups.map((g) => (
+                  <div class="ex-group" data-group={g.id}>
+                    <h3 class="ex-group-title">{g.label}</h3>
+                    <ul class="ex-items">
+                      {g.items.map((o) => (
+                        <li
+                          data-curriculum={o.curriculum}
+                          data-level={o.level}
+                          data-subject={o.subject}
+                          data-goals={o.goals.join(' ')}
+                          data-formats={o.formats.join(' ')}
+                          data-keywords={`${o.keywords} ${o.subjectLabel.toLowerCase()} ${o.groupLabel.toLowerCase()}`}
+                        >
+                          <a href={o.href} class={`ex-item ex-item--${o.status}`}>
+                            <span class="ex-dot" aria-hidden="true"></span>
+                            <span>{o.title}{o.tag && <span class="ex-tag">{o.tag}</span>}</span>
+                            <span class="sr-only">, {o.status === 'available' ? 'mentor available' : 'enquire about availability'}</span>
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            </section>
+          ))}
+
+          <div class="ex-empty panel" id="ex-empty" hidden>
+            <h2 class="title" id="ex-empty-title">{t("page.programmes.no-programmes-match-these-filters", "No programmes match these filters")}</h2>
+            <p id="ex-empty-text">{t("page.programmes.try-removing-a-filter-or", "Try removing a filter, or tell us what the student needs and we will check whether a suitable mentor is available.")}</p>
+            <p id="ex-empty-group" hidden>{t("page.programmes.no-small-group-programmes-are", "No small group programmes are open for admission at the moment. Small groups are arranged only when there is enough demand and a suitable mentor, so one to one mentorship is the way to begin. You can still ask us about small groups.")}</p>
+            <div class="btn-row">
+              <button class="btn btn-secondary" type="button" id="ex-empty-reset">{t("page.programmes.clear-filters-2", "Clear filters")}</button>
+              <a class="btn btn-ghost" href="/book-a-consultation/?topic=programme">{t("page.programmes.ask-about-a-subject", "Ask about a subject")}</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ex-help">
+        <h2 class="title">{t("page.programmes.can-t-find-the-exact", "Can't find the exact requirement?")}</h2>
+        <p>{t("page.programmes.tell-us-the-curriculum-class", "Tell us the curriculum, class or qualification, and subject. Availability depends on finding a mentor who suits the student, so we check before anything is arranged.")}</p>
+        <div class="btn-row"><a class="btn btn-secondary" href="/book-a-demo/?availability=check">{t("page.programmes.enquire-about-availability-2", "Enquire About Availability")}</a></div>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+<script>
+  const form = document.getElementById('ex-form') as HTMLFormElement | null;
+  if (form) {
+    const items = Array.from(document.querySelectorAll<HTMLLIElement>('#ex-results li[data-subject]'));
+    const groups = Array.from(document.querySelectorAll<HTMLElement>('.ex-group'));
+    const fams = Array.from(document.querySelectorAll<HTMLElement>('.ex-family'));
+    const count = document.getElementById('ex-count')!;
+    const empty = document.getElementById('ex-empty')!;
+    const emptyGroup = document.getElementById('ex-empty-group')!;
+    const emptyText = document.getElementById('ex-empty-text')!;
+    const keys = ['q', 'curriculum', 'level', 'subject', 'goal', 'format'] as const;
+    const field = (k: string) => form.elements.namedItem(k) as HTMLInputElement | HTMLSelectElement;
+
+    // Restore filters from the address bar (contains filter choices only, never personal details).
+    const preview = (window as unknown as { FTA_PREVIEW?: boolean; __FTA_QUERY?: string });
+    const params = new URLSearchParams(preview.FTA_PREVIEW ? preview.__FTA_QUERY ?? '' : location.search);
+    for (const k of keys) { const v = params.get(k); const el = field(k); if (v && el) { el.value = v; if (el.value !== v) el.value = ''; } }
+
+    let timer = 0;
+    const apply = () => {
+      const q = field('q').value.trim().toLowerCase();
+      const words = q.split(/\s+/).filter(Boolean);
+      const f = { curriculum: field('curriculum').value, level: field('level').value, subject: field('subject').value, goal: field('goal').value, format: field('format').value };
+      let shown = 0;
+      for (const li of items) {
+        const d = li.dataset;
+        const ok = (!f.curriculum || d.curriculum === f.curriculum) && (!f.level || d.level === f.level) && (!f.subject || d.subject === f.subject)
+          && (!f.goal || (d.goals ?? '').split(' ').includes(f.goal)) && (!f.format || (d.formats ?? '').split(' ').includes(f.format))
+          && words.every((w) => (d.keywords ?? '').includes(w));
+        li.hidden = !ok; if (ok) shown++;
+      }
+      for (const g of groups) g.hidden = !g.querySelector('li:not([hidden])');
+      let famShown = 0;
+      for (const fam of fams) { fam.hidden = !fam.querySelector('.ex-group:not([hidden])'); if (!fam.hidden) famShown++; }
+      empty.hidden = shown > 0;
+      const groupOnly = shown === 0 && f.format === 'small-group';
+      emptyGroup.hidden = !groupOnly; emptyText.hidden = groupOnly;
+      count.textContent = shown === 0 ? 'No matching options' : `${shown} ${shown === 1 ? 'option' : 'options'} across ${famShown} ${famShown === 1 ? 'programme' : 'programmes'}`;
+      const next = new URLSearchParams();
+      for (const k of keys) { const v = k === 'q' ? q : f[k as Exclude<typeof k, 'q'>]; if (v) next.set(k, v); }
+      const qs = next.toString();
+      if (!preview.FTA_PREVIEW) { try { history.replaceState(null, '', qs ? `?${qs}` : location.pathname); } catch { /* address bar not available */ } }
+    };
+    form.addEventListener('input', () => { clearTimeout(timer); timer = window.setTimeout(apply, 120); });
+    form.addEventListener('change', apply);
+    form.addEventListener('submit', (e) => { e.preventDefault(); apply(); });
+    form.addEventListener('reset', () => setTimeout(apply, 0));
+    document.getElementById('ex-empty-reset')?.addEventListener('click', () => { form.reset(); field('q').focus(); });
+    apply();
+  }
+</script>
+</BaseLayout>
+
+<style>
+  .explorer-section { padding-top: 0; }
+  .families-index { list-style: none; display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 36px; }
+  .families-index a { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 16px; border: 1px solid var(--line-2); border-radius: 999px; color: var(--text); font-size: 0.94rem; }
+  .families-index a:hover { color: var(--ivory); }
+  .fi-note { margin-left: 8px; }
+  .explorer { display: grid; gap: 18px; }
+  .ex-filters { display: grid; gap: 18px; padding: clamp(18px, 3vw, 28px); }
+  :global(html:not(.js)) .ex-filters, :global(html:not(.js)) .ex-legend { display: none; }
+  .ex-search-box { position: relative; }
+  .ex-search-box :global(svg) { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--gold); pointer-events: none; }
+  .ex-search-box .input { padding-left: 44px; }
+  .ex-selects { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+  .ex-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+  .ex-count { margin: 0; color: var(--muted); font-size: 0.92rem; }
+  .ex-legend { display: flex; flex-wrap: wrap; gap: 20px; padding: 0 4px; }
+  .ex-results { display: grid; gap: 0; }
+  .ex-family { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(20px, 4vw, 56px); padding: 34px 0; border-top: 1px solid var(--line); }
+  .ex-family-head { align-self: start; position: sticky; top: calc(var(--header-h) + 20px); }
+  .ex-family-head h2 a:hover { color: var(--gold-soft); }
+  .ex-family-head p { margin: 10px 0 0; max-width: 40ch; }
+  .ex-groups { display: grid; gap: 22px; }
+  .ex-group-title { font-size: 0.98rem; font-weight: 600; color: var(--text); margin-bottom: 10px; }
+  .ex-items { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
+  .ex-item { display: inline-flex; align-items: center; gap: 9px; min-height: 40px; padding: 7px 13px; border: 1px solid var(--line-2); border-radius: var(--r-s); font-size: 0.92rem; color: var(--text); transition: border-color 0.25s var(--ease), color 0.25s, background-color 0.25s; }
+  .ex-item:hover { border-color: var(--gold-line); color: var(--ivory); background: rgba(var(--gold-rgb), 0.05); }
+  .ex-dot { width: 7px; height: 7px; border-radius: 50%; flex: none; border: 1px solid var(--gold); }
+  .ex-item--available .ex-dot { background: var(--ok); border-color: var(--ok); }
+  .ex-tag { margin-left: 8px; font-size: 0.78rem; color: var(--faint); }
+  .ex-empty { padding: clamp(24px, 4vw, 40px); margin-top: 12px; }
+  .ex-empty p { max-width: 62ch; }
+  .ex-help { margin-top: clamp(48px, 6vw, 80px); padding-top: 40px; border-top: 1px solid var(--line); max-width: 760px; }
+  .ex-help h2 { margin-bottom: 12px; }
+  [hidden] { display: none !important; }
+  @media (max-width: 1100px) { .ex-selects { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 860px) { .ex-family { grid-template-columns: minmax(0, 1fr); gap: 16px; } .ex-family-head { position: static; } }
+  @media (max-width: 600px) { .ex-selects { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 420px) { .ex-selects { grid-template-columns: minmax(0, 1fr); } }
+</style>
+
+

@@ -1,0 +1,136 @@
+---
+/**
+ * Programmes by stage as a 3D coverflow (src/scripts/coverflow.ts).
+ * Without JavaScript it is a plain horizontal scroller with snap points,
+ * so every card and link is still reachable.
+ */
+import Plate from './Plate.astro';
+import { getProgrammes, getQualifications } from '../lib/data';
+const [programmes, quals] = await Promise.all([getProgrammes(), getQualifications()]);
+const q = (id: string) => quals.find((x) => x.id === id)!;
+const p = (id: string) => programmes.find((x) => x.id === id)!;
+const cards = [
+  { word: t("programmes-ring.primary", "Primary"), plate: 'path', group: t("programmes-ring.school-years", "School years"), title: t("programmes-ring.primary-and-lower-secondary", "Primary and Lower Secondary"), text: q('primary').data.summary, href: '/programmes/cambridge-edexcel/#primary' },
+  { word: t("programmes-ring.igcse", "IGCSE"), plate: 'grid', group: t("programmes-ring.cambridge-and-pearson-edexcel", "Cambridge and Pearson Edexcel"), title: t("programmes-ring.igcse-o-level-and-international", "IGCSE, O Level and International GCSE"), text: t("programmes-ring.three-distinct-secondary-qualifications-each", "Three distinct secondary qualifications, each with its own subjects and examination series."), href: '/programmes/cambridge-edexcel/#cambridge-igcse' },
+  { word: t("programmes-ring.a-level", "A Level"), plate: 'bars', group: t("programmes-ring.cambridge-and-pearson-edexcel-2", "Cambridge and Pearson Edexcel"), title: t("programmes-ring.as-a-level-and-international", "AS & A Level and International A Level"), text: t("programmes-ring.advanced-study-with-structured-practice", "Advanced study with structured practice, from first principles to examination technique."), href: '/programmes/cambridge-edexcel/#cambridge-as-a-level' },
+  { word: t("programmes-ring.bangla", "Bangla"), plate: p('bangla-medium').data.plate, group: t("programmes-ring.national-curriculum", "National curriculum"), title: p('bangla-medium').data.name, text: p('bangla-medium').data.summary, href: '/programmes/bangla-medium/' },
+  { word: t("programmes-ring.english", "English"), plate: p('english-version').data.plate, group: t("programmes-ring.national-curriculum-2", "National curriculum"), title: p('english-version').data.name, text: p('english-version').data.summary, href: '/programmes/english-version/' },
+  { word: t("programmes-ring.ielts", "IELTS"), plate: p('ielts').data.plate, group: t("programmes-ring.tests", "Tests"), title: p('ielts').data.name, text: p('ielts').data.summary, href: '/programmes/ielts/' },
+  { word: t("programmes-ring.sat", "SAT"), plate: p('sat').data.plate, group: t("programmes-ring.tests-2", "Tests"), title: p('sat').data.name, text: p('sat').data.summary, href: '/programmes/sat/' },
+  { word: t("programmes-ring.spoken", "Spoken"), plate: p('spoken-english').data.plate, group: t("programmes-ring.english-skills", "English skills"), title: p('spoken-english').data.name, text: p('spoken-english').data.summary, href: '/programmes/spoken-english/' },
+];
+import { t } from '../lib/copy';
+---
+<div class="cf" data-cf role="region" aria-roledescription="carousel" aria-label="Programme areas">
+  <div class="cf-stage">
+    <div class="cf-light" aria-hidden="true"></div>
+    <ul class="cf-track" data-cf-track>
+      {cards.map((c, i) => (
+        <li class="cf-item" data-cf-item>
+          <a class="cf-card edge zoom-host" href={c.href} draggable="false">
+            <span class="cf-art">
+              <Plate type={c.plate} />
+              <span class="cf-word brand-heading" aria-hidden="true">{c.word}</span>
+            </span>
+            <span class="cf-group">{c.group}</span>
+            <span class="cf-title" data-cf-title>{c.title}</span>
+            <span class="cf-text">{c.text}</span>
+            <span class="cf-more" aria-hidden="true">{t("stage-carousel.explore", "Explore")}<svg viewBox="0 0 24 24"><path d="M5 12h13m-5-5 5 5-5 5" /></svg></span>
+          </a>
+          <span class="cf-shade" data-cf-shade aria-hidden="true"></span>
+        </li>
+      ))}
+    </ul>
+    <div class="cf-floor" aria-hidden="true"></div>
+  </div>
+
+  <div class="cf-bar">
+    <button class="cf-btn" type="button" data-cf-prev aria-label="Previous programme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6" /></svg></button>
+    <div class="cf-dots">
+      {cards.map((c, i) => (
+        <button class={`cf-dot${i === 0 ? ' is-active' : ''}`} type="button" data-cf-dot aria-label={`Show programme ${i + 1}: ${c.title}`} aria-current={i === 0 ? 'true' : 'false'}><i></i></button>
+      ))}
+    </div>
+    <p class="cf-count brand-heading" data-cf-count aria-hidden="true">01 / {String(cards.length).padStart(2, '0')}</p>
+    <button class="cf-btn" type="button" data-cf-next aria-label="Next programme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6" /></svg></button>
+  </div>
+  <p class="sr-only" data-cf-live aria-live="polite"></p>
+  <p class="cf-hint muted small">{t("stage-carousel.drag-swipe-or-use-the", "Drag, swipe or use the arrows. Select the card in front to open it.")}</p>
+</div>
+
+<style>
+  .cf { position: relative; }
+
+  /* ---------- Without JavaScript: a plain horizontal scroller ---------- */
+  .cf-track { list-style: none; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(270px, calc((100% - 3 * 18px) / 3.4)); gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 2px 22px; scrollbar-width: none; }
+  .cf-track::-webkit-scrollbar { display: none; }
+  .cf-item { position: relative; scroll-snap-align: start; min-width: 0; }
+  .cf-bar, .cf-hint, .cf-light, .cf-floor { display: none; }
+
+  /* ---------- Card ---------- */
+  .cf-card { display: flex; flex-direction: column; gap: 10px; height: 100%; padding: 14px 14px 22px; border-radius: var(--r-l); color: var(--text); -webkit-user-drag: none;
+    --edge-glow: radial-gradient(90% 60% at 80% 0%, rgba(var(--gold-rgb), 0.12), transparent 65%);
+    --edge-fill: linear-gradient(165deg, var(--surface-hi) 0%, var(--surface) 55%, var(--surface-lo) 100%); }
+  .cf-art { position: relative; display: block; }
+  .cf-art :global(.plate) { border-radius: calc(var(--r-l) - 8px); }
+  .cf-word { position: absolute; left: 16px; bottom: 10px; font-size: clamp(1.5rem, 2.2vw, 2rem); line-height: 1; letter-spacing: 0.04em;
+    background: var(--foil); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.8)); }
+  .cf-group { margin-top: 10px; padding: 0 6px; font-size: 0.82rem; color: var(--gold-soft); }
+  .cf-title { padding: 0 6px; font-size: 1.14rem; font-weight: 600; color: var(--ivory); line-height: 1.3; }
+  .cf-text { flex: 1; padding: 0 6px; font-size: 0.93rem; color: var(--muted); line-height: 1.55; }
+  .cf-more { display: inline-flex; align-items: center; gap: 8px; margin-top: 6px; padding: 0 6px; font-size: 0.9rem; font-weight: 600; color: var(--ivory); }
+  .cf-more svg { width: 16px; height: 16px; fill: none; stroke: var(--gold); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.4s var(--ease); }
+  .cf-card:hover .cf-more svg, .cf-card:focus-visible .cf-more svg { transform: translateX(4px); }
+  .cf-shade { position: absolute; inset: 0; border-radius: var(--r-l); background: var(--shade); opacity: 0; pointer-events: none; }
+
+  /* ---------- 3D coverflow (set up by coverflow.ts) ---------- */
+  .cf[data-mode='3d'] { --cw: clamp(270px, 27vw, 340px); }
+  .cf[data-mode='3d'] .cf-stage { position: relative; padding: 26px 0 64px; }
+  .cf[data-mode='3d'] .cf-track { position: relative; display: block; overflow: visible; height: var(--cf-h, 500px); padding: 0; perspective: 1700px; perspective-origin: 50% 40%; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; }
+  .cf[data-mode='3d'].is-dragging .cf-track { cursor: grabbing; }
+  .cf[data-mode='3d'] .cf-item { position: absolute; top: 0; left: 50%; width: var(--cw); height: var(--cf-h, 500px); margin-left: calc(var(--cw) / -2); backface-visibility: hidden;
+    transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s var(--ease); will-change: transform; }
+  .cf[data-mode='3d'] .cf-shade { transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1); }
+  .cf[data-mode='3d'].is-dragging .cf-item, .cf[data-mode='3d'].is-dragging .cf-shade { transition: none; }
+  .cf[data-mode='3d'] .cf-card { height: var(--cf-h, auto); }
+  .cf[data-mode='3d'] .cf-item.is-active .cf-card { --edge-rim: linear-gradient(150deg, #f6e3b4, rgba(var(--gold-rgb), 0.45) 28%, rgba(var(--gold-rgb), 0.2) 62%, #e7c98a); --edge-o1: 9px; --edge-o2: 17px; }
+  .cf[data-mode='3d'] .cf-item.is-active::before { content: ''; position: absolute; left: 8%; right: 8%; bottom: -34px; height: 70px; z-index: -1; border-radius: 50%; background: radial-gradient(closest-side, rgba(var(--gold-rgb), 0.32), transparent); pointer-events: none; }
+  .cf[data-mode='3d'] .cf-item:not(.is-active) .cf-card { cursor: pointer; }
+  .cf[data-mode='3d'] .cf-item:not(.is-active) .cf-more { visibility: hidden; }
+
+  /* Light from above the centre card and a soft floor beneath. */
+  .cf[data-mode='3d'] .cf-light { display: block; position: absolute; left: 50%; top: -6%; width: min(900px, 90vw); height: 110%; transform: translateX(-50%); pointer-events: none;
+    background: radial-gradient(38% 48% at 50% 42%, rgba(var(--gold-rgb), 0.16), rgba(var(--gold-rgb), 0.04) 60%, transparent 75%); }
+  .cf[data-mode='3d'] .cf-floor { display: block; position: absolute; left: 50%; bottom: 18px; width: min(1000px, 96vw); height: 70px; transform: translateX(-50%); pointer-events: none;
+    background: radial-gradient(closest-side, rgba(var(--gold-rgb), 0.22), rgba(var(--gold-rgb), 0.06) 55%, transparent); }
+  .cf[data-mode='3d'] .cf-floor::after { content: ''; position: absolute; left: 10%; right: 10%; top: 50%; height: 1px; background: linear-gradient(90deg, transparent, rgba(231, 201, 138, 0.55), transparent); }
+
+  /* Controls. */
+  .cf[data-mode='3d'] .cf-bar { display: flex; justify-content: center; align-items: center; gap: 18px; }
+  .cf-dots { display: flex; align-items: center; }
+  .cf-dot { display: grid; place-items: center; width: 28px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; }
+  .cf-dot i { width: 7px; height: 7px; border-radius: 999px; background: rgba(241, 234, 219, 0.22); transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1), background 0.4s var(--ease); }
+  .cf-dot:hover i { background: rgba(241, 234, 219, 0.45); }
+  .cf-dot.is-active i { width: 22px; background: linear-gradient(90deg, #a77a35, #f1dca8); box-shadow: 0 0 10px rgba(231, 201, 138, 0.45); }
+  .cf-count { min-width: 66px; margin: 0; text-align: center; font-size: 0.9rem; letter-spacing: 0.08em; color: var(--muted); }
+  .cf-btn { display: grid; place-items: center; width: 50px; height: 50px; border-radius: 50%; border: 1px solid var(--gold-line); color: var(--ivory); cursor: pointer;
+    background: linear-gradient(160deg, var(--glass-hi), var(--glass-lo)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05); transition: border-color 0.25s, box-shadow 0.25s; }
+  .cf-btn:hover { border-color: var(--gold); box-shadow: 0 0 0 4px rgba(var(--gold-rgb), 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.05); }
+  .cf-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .cf[data-mode='3d'] .cf-hint { display: block; margin: 10px 0 0; text-align: center; }
+
+  @media (max-width: 760px) {
+    .cf-track { grid-auto-columns: 82%; }
+    .cf[data-mode='3d'] { --cw: min(76vw, 300px); }
+    .cf[data-mode='3d'] .cf-stage { padding: 10px 0 52px; }
+    .cf-dot { width: 22px; }
+    .cf-count { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cf[data-mode='3d'] .cf-item, .cf[data-mode='3d'] .cf-shade, .cf-dot i { transition: none; }
+  }
+</style>
+
+<script>
+  import '../scripts/coverflow';
+</script>

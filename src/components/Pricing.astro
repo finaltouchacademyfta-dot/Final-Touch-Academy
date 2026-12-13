@@ -1,0 +1,95 @@
+---
+/**
+ * Fees in each visitor's own currency.
+ *
+ * Fees are written once in the base currency (pricing.yaml), optionally with
+ * exact amounts for other currencies. The page is built showing the base
+ * currency; pricing.ts then picks the visitor's currency (their saved choice,
+ * then their time zone, then their browser language) and converts, marking
+ * converted figures "approx.". Visitors can switch currency at any time.
+ *
+ * The section appears only when fees are published. The review preview can
+ * show clearly labelled sample figures (FTA_PREVIEW_SAMPLES=1); the live site
+ * never does.
+ */
+import { getPricing, showSampleFees, COUNTRY_CURRENCY, ZONE_COUNTRY } from '../lib/data';
+import { t } from '../lib/copy';
+const p = await getPricing();
+const sample = !p.published && p.sampleInPreview && showSampleFees();
+const visible = (p.published || sample) && p.plans.length > 0;
+const names = new Intl.DisplayNames(['en'], { type: 'currency' });
+const fmt = (amount: number, cur: string) => new Intl.NumberFormat('en', { style: 'currency', currency: cur, currencyDisplay: cur === 'BDT' ? 'narrowSymbol' : 'symbol', maximumFractionDigits: (p.rounding[cur] ?? 1) < 1 ? 2 : 0 }).format(amount);
+const config = JSON.stringify({
+  base: p.baseCurrency, fallback: p.fallbackCurrency, currencies: p.currencies, rates: p.rates.values, rounding: p.rounding,
+  plans: p.plans.map((pl) => ({ id: pl.id, prices: pl.prices })), countryCurrency: COUNTRY_CURRENCY, zoneCountry: ZONE_COUNTRY,
+}).replace(/</g, '\\u003c');
+---
+{visible && (
+  <section class="section pricing" id="fees" aria-labelledby="fees-title" data-pricing>
+    <div class="container">
+      <div class="section-head pc-head">
+        <div>
+          <p class="ornament">{t('fees.label', 'Fees')}</p>
+          <h2 class="brand-heading statement champagne" id="fees-title">{p.title}</h2>
+        </div>
+        <div class="pc-side">
+          <p class="lead">{p.intro}</p>
+          <div class="pc-switch">
+            <label for="fees-currency">{t('fees.switch', 'Show fees in')}</label>
+            <select class="select" id="fees-currency" data-currency>
+              {p.currencies.map((c) => <option value={c} selected={c === p.baseCurrency}>{names.of(c)} ({c})</option>)}
+            </select>
+          </div>
+        </div>
+      </div>
+
+      {sample && <p class="pc-sample" role="note">{t('fees.sample', 'Sample figures for review. The academy will replace them with its approved fees before this section goes live.')}</p>}
+
+      <ul class="pc-plans">
+        {p.plans.map((pl) => (
+          <li class={`pc-plan edge${pl.highlight ? ' is-highlight edge--inner' : ''}`} data-plan={pl.id} data-anim="card">
+            <h3 class="pc-name">{pl.name}</h3>
+            <p class="pc-summary">{pl.summary}</p>
+            <p class="pc-price"><span class="pc-amount" data-amount>{fmt(pl.prices[p.baseCurrency], p.baseCurrency)}</span> <span class="pc-period">{pl.period}</span></p>
+            <p class="pc-approx" data-approx hidden>{t('fees.approx', 'Approximate, converted from')} <span data-base>{fmt(pl.prices[p.baseCurrency], p.baseCurrency)}</span></p>
+            <ul class="pc-includes">{pl.includes.map((x) => <li>{x}</li>)}</ul>
+            <a class={`btn ${pl.highlight ? 'btn-primary' : 'btn-secondary'}`} href="/book-a-consultation/?topic=fees">{t('fees.cta', 'Discuss this plan')}</a>
+          </li>
+        ))}
+      </ul>
+      <p class="pc-note small muted" data-pc-status aria-live="polite">{p.note}</p>
+    </div>
+    <script type="application/json" data-pricing-config set:html={config} />
+  </section>
+)}
+
+<style>
+  .pricing { position: relative; }
+  .pc-head { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: 20px 48px; align-items: end; max-width: none; }
+  .pc-head .statement { margin-top: 14px; }
+  .pc-side .lead { margin: 0 0 20px; }
+  .pc-switch { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .pc-switch label { font-size: 0.92rem; color: var(--muted); }
+  .pc-switch .select { width: auto; min-width: 240px; min-height: 46px; }
+  .pc-sample { margin: 26px 0 0; padding: 12px 16px; border: 1px dashed var(--gold-line); border-radius: var(--r-s); color: var(--gold-soft); font-size: 0.92rem; background: rgba(var(--gold-rgb), 0.05); }
+  .pc-plans { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; margin-top: clamp(28px, 4vw, 44px); }
+  .pc-plan { display: grid; align-content: start; gap: 0; padding: 30px 28px 32px; --edge-fill: linear-gradient(160deg, var(--glass-hi), var(--glass-lo) 60%, var(--surface-lo)); }
+  .pc-plan.is-highlight { --edge-glow: radial-gradient(90% 60% at 80% 0%, rgba(var(--amber), 0.16), transparent 65%); }
+  .pc-name { font-size: 1.2rem; }
+  .pc-summary { margin: 8px 0 0; color: var(--muted); font-size: 0.95rem; }
+  .pc-price { margin: 22px 0 0; display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; }
+  .pc-amount { font-family: var(--font-brand); font-size: calc(clamp(2rem, 3.4vw, 2.7rem) * var(--k-headings, 1) * var(--k-all, 1)); line-height: 1.1;
+    background: var(--foil); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .pc-period { color: var(--muted); font-size: 0.95rem; }
+  .pc-approx { margin: 6px 0 0; font-size: 0.82rem; color: var(--faint); }
+  .pc-includes { list-style: none; display: grid; gap: 10px; margin: 22px 0 26px; padding-top: 20px; border-top: 1px solid var(--line); }
+  .pc-includes li { position: relative; padding-left: 24px; color: var(--text); font-size: 0.95rem; }
+  .pc-includes li::before { content: ''; position: absolute; left: 2px; top: 0.55em; width: 10px; height: 6px; border-left: 1.6px solid var(--gold); border-bottom: 1.6px solid var(--gold); transform: rotate(-45deg); }
+  .pc-plan .btn { justify-self: start; }
+  .pc-note { margin: 24px 0 0; max-width: 80ch; }
+  @media (max-width: 980px) { .pc-head { grid-template-columns: minmax(0, 1fr); } .pc-plans { grid-template-columns: minmax(0, 1fr); max-width: 520px; } }
+</style>
+
+<script>
+  import '../scripts/pricing';
+</script>

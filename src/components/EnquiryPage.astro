@@ -1,0 +1,120 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import EnquiryForm from './EnquiryForm.astro';
+import Icon from './Icon.astro';
+import { getPricing, getSite } from '../lib/data';
+import { waLink } from '../lib/whatsapp';
+import type { PageState } from '../lib/enquiry-page';
+
+interface Props { intent: 'demo' | 'consultation'; state: PageState }
+const { intent, state } = Astro.props;
+const [site, pricing] = await Promise.all([getSite(), getPricing()]);
+const isDemo = intent === 'demo';
+const r = state.result;
+const notified = r?.ok && (r.notification === 'sent' || r.notification === 'fallback_sent');
+const waResult = r ? waLink(site.contact.whatsapp?.e164, r.summary) : null;
+const fallbackCopy: Record<string, [string, string]> = {
+  storage_unavailable: ["We couldn't save your enquiry online", 'Nothing has been received yet. Your details are still in the form below, so you can try again in a moment, or continue on WhatsApp: the message opens with your details ready, and you need to press Send for our team to receive it.'],
+  rate_limited: ['Several enquiries were sent from this connection', 'Please wait a few minutes before sending again, or continue on WhatsApp: the message opens with your details ready, and you need to press Send.'],
+  rejected: ["We couldn't accept this submission", 'Please continue on WhatsApp instead: the message opens with your details ready, and you need to press Send.'],
+};
+const fb = r && !r.ok ? fallbackCopy[r.error] ?? fallbackCopy.storage_unavailable : null;
+import { t } from '../lib/copy';
+---
+<BaseLayout
+  title={isDemo ? 'Book a Demo Class' : 'Book a Consultation'}
+  description={isDemo ? 'Request a demo class with Final Touch Academy. Share the student\'s level, curriculum and subjects, and we will contact you to confirm availability.' : 'Book a consultation with Final Touch Academy to discuss a student\'s goals, challenges and suitable options, including fees and scholarship support.'}
+  breadcrumbs={[{ label: isDemo ? 'Book a Demo' : 'Book a Consultation', href: isDemo ? '/book-a-demo/' : '/book-a-consultation/' }]}
+  hideActionBar
+>
+  <section class="section section--tight booking">
+    <div class="container booking-grid">
+      <aside class="booking-side">
+        <h1 class="brand-heading booking-title">{isDemo ? 'Book a Demo Class' : 'Book a Consultation'}</h1>
+        <p class="lead">{isDemo ? 'Tell us about the student and what they need. It takes about three minutes.' : 'Talk through the student\'s goals, challenges and suitable options with our team before choosing anything.'}</p>
+        <ol class="booking-steps">
+          <li>{isDemo ? 'Share the student\'s level, curriculum and subjects.' : 'Tell us what you would like to discuss.'}</li>
+          <li>{t("enquiry-page.our-team-contacts-you-on", "Our team contacts you on WhatsApp to understand the student's needs.")}</li>
+          <li>{isDemo ? 'Where a suitable mentor is available, we arrange the demo with you.' : 'We arrange a consultation at a time that suits you.'}</li>
+        </ol>
+        {!isDemo && (
+          <div class="fees panel">
+            <h2>{t("enquiry-page.fees", "Fees")}</h2>
+            <p class="fees-head">{pricing.headline}</p>
+            {pricing.published && pricing.plans.length > 0 && (
+              <p class="small muted">{t("enquiry-page.see-the-fees-in-your", "See the fees in your currency on the")} <a class="text-link" href="/#fees">{t("enquiry-page.home-page", "home page")}</a>.</p>
+            )}
+            <p class="small muted">{t("enquiry-page.fees-can-depend-on-the", "Fees can depend on the academic level, subjects, teaching arrangement and individual requirements. We confirm them in writing before anything begins.")}</p>
+            <p class="small muted">{t("enquiry-page.scholarship-support-is-considered-individually", "Scholarship support is considered individually. Choose \"Scholarship support\" in the form if you would like to ask about it.")}</p>
+          </div>
+        )}
+        <p class="side-alt small">{isDemo ? <>{t("enquiry-page.not-sure-what-the-student", "Not sure what the student needs yet?")} <a class="text-link" href="/book-a-consultation/">{t("enquiry-page.book-a-consultation", "Book a consultation")}</a> {t("enquiry-page.instead", "instead.")}</> : <>{t("enquiry-page.already-know-the-subject", "Already know the subject?")} <a class="text-link" href="/book-a-demo/">{t("enquiry-page.book-a-demo-class", "Book a demo class")}</a>.</>}</p>
+        <p class="side-note small muted"><Icon name="shield" size={18} /><span>{t("enquiry-page.we-use-your-details-only", "We use your details only to respond to this enquiry.")} <a class="text-link" href="/privacy-policy/">{t("enquiry-page.privacy-policy", "Privacy Policy")}</a></span></p>
+      </aside>
+
+      <div class="booking-main panel">
+        {r?.ok ? (
+          <div class="enquiry-result-static" tabindex="-1" id="result-static">
+            <h2 class="brand-heading res-title">{t("enquiry-page.thank-you", "Thank you.")}</h2>
+            <p class="res-lead">{r.duplicate ? 'We already have this enquiry, so it has not been sent twice.' : r.notification === 'not_configured' ? 'Your enquiry has been received. You can also send its details to our team on WhatsApp.' : notified ? 'Your enquiry has been received, and our team has been notified.' : 'Your enquiry has been received and saved. If you would like to follow up, you can also send its details on WhatsApp.'}</p>
+            <p class="res-ref">{t("enquiry-page.your-reference", "Your reference:")} <strong>{r.ref}</strong></p>
+            <h3 class="res-sub">{t("enquiry-page.what-happens-next", "What happens next")}</h3>
+            <ol class="res-steps">
+              <li>{t("enquiry-page.we-review-the-details-you", "We review the details you have shared.")}</li>
+              <li>{t("enquiry-page.we-contact-you-on-whatsapp", "We contact you on WhatsApp to understand the student's needs and confirm availability.")}</li>
+              <li>{isDemo ? 'Where a suitable mentor is available, we arrange a demo class with you.' : 'We arrange a consultation at a time that suits you.'}</li>
+            </ol>
+            <p class="res-note">{t("enquiry-page.your-preferred-time-is-a", "Your preferred time is a request. Our team will contact you to confirm availability.")}</p>
+            <div class="btn-row">
+              {(!notified || r.duplicate) && waResult && <a class="btn btn-secondary" href={waResult} rel="noopener">{t("enquiry-page.send-details-on-whatsapp", "Send details on WhatsApp")}</a>}
+              <a class="btn btn-ghost" href="/programmes/">{t("enquiry-page.explore-programmes", "Explore Programmes")}</a>
+            </div>
+          </div>
+        ) : (
+          <>
+            {fb && (
+              <div class="fallback-static" role="alert">
+                <h2>{fb[0]}</h2>
+                <p>{fb[1]}</p>
+                {waResult && <a class="btn btn-secondary" href={waResult} rel="noopener">{t("enquiry-page.continue-on-whatsapp", "Continue on WhatsApp")}</a>}
+              </div>
+            )}
+            <EnquiryForm intent={intent} state={state} />
+          </>
+        )}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+<style>
+  .booking { padding-top: clamp(24px, 3vw, 40px); }
+  .booking-grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: clamp(28px, 5vw, 72px); align-items: start; }
+  .booking-side { position: sticky; top: calc(var(--header-h) + 28px); display: grid; gap: 22px; }
+  .booking-title { font-size: clamp(2rem, 3.8vw, 3rem); line-height: 1.1; }
+  .booking-side .lead { margin: 0; }
+  .booking-steps { list-style: none; counter-reset: b; display: grid; gap: 0; border-top: 1px solid var(--line); }
+  .booking-steps li { counter-increment: b; position: relative; padding: 14px 0 14px 40px; border-bottom: 1px solid var(--line); color: var(--text); font-size: 0.97rem; }
+  .booking-steps li::before { content: counter(b); position: absolute; left: 0; top: 13px; width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--gold-line); color: var(--gold-soft); font-size: 0.8rem; display: grid; place-items: center; }
+  .fees { padding: 20px 22px; display: grid; gap: 8px; }
+  .fees h2 { font-size: 1rem; color: var(--gold-soft); }
+  .fees-head { margin: 0; color: var(--ivory); font-weight: 600; }
+  .plans { list-style: none; display: grid; gap: 14px; margin: 6px 0; }
+  .plans > li { padding-top: 12px; border-top: 1px solid var(--line); display: grid; gap: 6px; }
+  .plan-name { margin: 0; font-weight: 600; color: var(--ivory); }
+  .plan-price { margin: 0; color: var(--gold-soft); }
+  .fees p { margin: 0; }
+  .side-alt { margin: 0; color: var(--text); }
+  .side-note { margin: 0; display: flex; gap: 10px; align-items: flex-start; }
+  .side-note :global(svg) { color: var(--gold); flex: none; margin-top: 2px; }
+  .booking-main { padding: clamp(22px, 4vw, 44px); }
+  .fallback-static { margin-bottom: 28px; padding: 20px 22px; border: 1px solid var(--gold-line); border-radius: var(--r-s); }
+  .fallback-static h2 { font-size: 1.2rem; margin-bottom: 8px; }
+  .res-title { font-size: clamp(1.8rem, 3vw, 2.4rem); margin-bottom: 14px; }
+  .res-lead { font-size: 1.12rem; color: var(--ivory); }
+  .res-ref { padding: 12px 16px; border: 1px dashed var(--gold-line); border-radius: var(--r-s); display: inline-block; }
+  .res-ref strong { color: var(--gold-soft); letter-spacing: 0.04em; }
+  .res-sub { font-size: 1.02rem; margin: 18px 0 10px; }
+  .res-steps { padding-left: 1.2em; display: grid; gap: 6px; margin-bottom: 16px; }
+  .res-note { font-size: 0.92rem; color: var(--muted); }
+  @media (max-width: 960px) { .booking-grid { grid-template-columns: minmax(0, 1fr); } .booking-side { position: static; } }
+</style>

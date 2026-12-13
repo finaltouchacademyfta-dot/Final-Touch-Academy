@@ -1,0 +1,25 @@
+---
+/**
+ * A band of programme names moving slowly in two directions (decorative;
+ * the same programmes are listed as links in the section that follows).
+ * It leans with the speed of the scroll on desktop (motion.ts) and stands
+ * still for reduced motion.
+ */
+const list = (key: string, text: string) => t(key, text).split(',').map((x) => x.trim()).filter(Boolean);
+const rowA = list('marquee.row-1', 'Cambridge, Pearson Edexcel, IELTS, SAT, Spoken English');
+const rowB = list('marquee.row-2', 'Bangla Medium, English Version, Primary, O Level, A Level');
+import { t } from '../lib/copy';
+---
+<div class="marquee" aria-hidden="true">
+  <div class="marquee__inner">
+    {[{ items: rowA, kind: 'solid', dur: '46s' }, { items: rowB, kind: 'line', dur: '54s' }].map((row) => (
+      <div class={`marquee__row marquee__row--${row.kind}`} style={`--mq-dur: ${row.dur}`}>
+        {[0, 1].map(() => (
+          <div class="marquee__group">
+            {row.items.map((t) => (<><span class="marquee__item">{t}</span><span class="marquee__sep"></span></>))}
+          </div>
+        ))}
+      </div>
+    ))}
+  </div>
+</div>

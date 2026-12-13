@@ -1,0 +1,73 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageIntro from '../components/PageIntro.astro';
+import Comparison from '../components/Comparison.astro';
+import Benefits from '../components/Benefits.astro';
+import Journey from '../components/Journey.astro';
+import PortalPreview from '../components/PortalPreview.astro';
+import CtaBand from '../components/CtaBand.astro';
+const inside = [
+  { t: 'A first look at the student', x: 'Early sessions check what is secure and what is missing, including gaps from earlier years that make current work harder.' },
+  { t: 'Explanations that adapt', x: 'If an explanation does not land, the mentor tries another route: a diagram, a simpler case, or the student explaining it back.' },
+  { t: 'Practice with purpose', x: 'Guided practice comes before independent work, and examination-style questions come once an idea is secure.' },
+  { t: 'Homework that is reviewed', x: 'Homework is kept purposeful and is reviewed in the next class, so mistakes are discussed while they are fresh.' },
+  { t: 'Help between classes', x: 'Students can raise questions between classes through the channels agreed for them. Replies are not instant or unlimited.' },
+  { t: 'Oversight and updates', x: 'Management follows each student\'s progress. Guardians receive updates through agreed channels and published reports in the portal where enabled.' },
+];
+import { t } from '../lib/copy';
+---
+<BaseLayout title="Our Approach" description="How Final Touch Academy mentors work: understanding the student first, adapting explanations, structured practice, reviewed homework and regular progress follow-up." breadcrumbs={[{ label: 'Our Approach', href: '/approach/' }]}>
+  <PageIntro title="Understanding comes before teaching." lead="Our approach starts with the student, not the chapter. Here is what that means in practice, from the first conversation to regular progress follow-up." />
+
+  <section class="section section--tight">
+    <div class="container">
+      <div class="split ap-intro">
+        <h2 class="title">{t("page.approach.covering-a-chapter-is-not", "Covering a chapter is not the same as understanding it")}</h2>
+        <div class="stack" style="--stack: 16px">
+          <p>{t("page.approach.a-lesson-can-cover-every", "A lesson can cover every page of a chapter and still leave a student unsure. They may follow the worked example, then freeze when the question is phrased differently. They may get the right answer without knowing why it is right.")}</p>
+          <p>{t("page.approach.understanding-shows-when-a-student", "Understanding shows when a student can explain an idea in their own words, choose a method for an unfamiliar question and notice their own mistakes. That is what our mentors work towards.")}</p>
+        </div>
+      </div>
+      <Comparison />
+    </div>
+  </section>
+
+  <section class="section section--alt">
+    <div class="container">
+      <div class="section-head"><h2 class="brand-heading statement">{t("page.approach.what-students-receive", "What students receive.")}</h2></div>
+      <Benefits />
+      <p class="small muted ap-note">{t("page.approach.we-do-not-promise-particular", "We do not promise particular grades, instant improvement or unlimited availability. We promise careful teaching, honest feedback and steady follow-up.")}</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container split">
+      <h2 class="brand-heading statement">{t("page.approach.inside-a-mentorship", "Inside a mentorship.")}</h2>
+      <dl class="inside">
+        {inside.map((i) => <div><dt>{i.t}</dt><dd>{i.x}</dd></div>)}
+      </dl>
+    </div>
+  </section>
+
+  <section class="section section--alt" aria-labelledby="journey-ap">
+    <div class="container">
+      <div class="section-head"><h2 class="brand-heading statement" id="journey-ap">{t("page.approach.the-student-journey", "The student journey.")}</h2></div>
+      <Journey />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container"><PortalPreview /></div>
+  </section>
+
+  <CtaBand />
+</BaseLayout>
+<style>
+  .ap-intro { margin-bottom: clamp(36px, 5vw, 56px); }
+  .ap-note { margin-top: 28px; max-width: 70ch; }
+  .inside { margin: 0; display: grid; }
+  .inside > div { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 16px 32px; padding: 20px 0; border-top: 1px solid var(--line); }
+  .inside dt { font-weight: 600; color: var(--ivory); }
+  .inside dd { margin: 0; color: var(--text); }
+  @media (max-width: 700px) { .inside > div { grid-template-columns: minmax(0, 1fr); gap: 6px; } }
+</style>

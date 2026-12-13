@@ -1,0 +1,71 @@
+---
+/**
+ * The nine benefits on the homepage: one feature card for individual
+ * attention, then eight uniform cards. Dark glass with a light rim; on
+ * desktop each card tilts a little towards the pointer (tilt.ts) and the
+ * "1:1" numeral floats in front of its card. Still on touch screens and
+ * for reduced motion.
+ */
+import Icon from './Icon.astro';
+import { getApproach } from '../lib/data';
+const { benefits } = await getApproach();
+import { t } from '../lib/copy';
+---
+<ul class="bn">
+  {benefits.map((b, i) => i === 0 ? (
+    <li class="bn-feature edge edge--inner tilt-card" data-tilt-card>
+      <span class="bn-numeral brand-heading" aria-hidden="true">1:1</span>
+      <div class="bn-feature-body">
+        <span class="bn-icon bn-icon--lg"><Icon name={b.icon} size={24} /></span>
+        <h3 class="brand-heading bn-feature-title">{b.title}</h3>
+        <p class="bn-feature-text">{b.text}</p>
+        <p class="bn-feature-note">{t("benefits-showcase.every-plan-starts-from-the", "Every plan starts from the student in front of us, not from a fixed timetable.")}</p>
+      </div>
+    </li>
+  ) : (
+    <li class="bn-card edge tilt-card" data-tilt-card>
+      <span class="bn-icon"><Icon name={b.icon} size={20} /></span>
+      <h3>{b.title}</h3>
+      <p>{b.text}</p>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .bn { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  .bn > li { --edge-fill: linear-gradient(160deg, var(--glass-hi), var(--glass-lo) 60%, var(--surface-lo)); }
+  @media (hover: hover) { .bn > li:hover { --edge-o1: 10px; --edge-o2: 19px; } }
+  .bn-card { display: grid; align-content: start; gap: 0; padding: 26px 24px 28px; }
+  .bn-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 13px; color: var(--gold-soft); border: 1px solid var(--gold-hair);
+    background: linear-gradient(160deg, rgba(var(--gold-rgb), 0.16), rgba(var(--gold-rgb), 0.03)); box-shadow: inset 0 1px 0 rgba(255, 240, 210, 0.08); transition: border-color 0.4s var(--ease), box-shadow 0.4s var(--ease); }
+  .bn > li:hover .bn-icon { border-color: var(--gold-line); box-shadow: inset 0 1px 0 rgba(255, 240, 210, 0.1), 0 0 26px rgba(var(--gold-rgb), 0.22); }
+  .bn-card h3 { margin-top: 20px; font-size: 1.04rem; line-height: 1.32; }
+  .bn-card p { margin: 10px 0 0; color: var(--muted); font-size: 0.94rem; line-height: 1.6; }
+
+  .bn-feature { --tilt: 0.55; grid-column: span 2; grid-row: span 2; display: grid; grid-template-rows: 1fr auto; padding: clamp(28px, 3vw, 42px); min-height: 380px; transform-style: preserve-3d;
+    --edge-glow: radial-gradient(80% 70% at 90% 0%, rgba(var(--gold-rgb), 0.2), transparent 62%), radial-gradient(60% 50% at 0% 100%, rgba(var(--gold-rgb), 0.07), transparent 70%); --edge-fill: linear-gradient(160deg, var(--surface-hi), var(--surface) 55%, var(--surface-lo)); }
+  .bn-numeral { justify-self: start; font-size: clamp(5rem, 9vw, 8.6rem); line-height: 0.9; letter-spacing: 0.02em; transform: translateZ(46px);
+    background: var(--foil); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 18px 24px rgba(0, 0, 0, 0.55)); }
+  .bn-feature-body { display: grid; gap: 0; transform: translateZ(22px); }
+  .bn-icon--lg { width: 52px; height: 52px; border-radius: 15px; }
+  .bn-feature-title { margin-top: 22px; font-size: clamp(1.5rem, 2.3vw, 2rem); line-height: 1.15;
+    background: linear-gradient(180deg, #fffaf0, #e6cf9d); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .bn-feature-text { margin: 14px 0 0; font-size: 1.03rem; color: var(--text); max-width: 44ch; line-height: 1.6; }
+  .bn-feature-note { margin: 14px 0 0; padding-top: 14px; border-top: 1px solid var(--gold-hair); font-size: 0.95rem; color: var(--gold-soft); max-width: 46ch; }
+
+  @media (max-width: 1080px) {
+    .bn { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .bn-feature { grid-row: auto; min-height: 0; grid-template-rows: auto; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: clamp(28px, 5vw, 64px); }
+  }
+  @media (max-width: 620px) { .bn-feature { grid-template-columns: minmax(0, 1fr); gap: 24px; } }
+  @media (max-width: 620px) {
+    .bn { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .bn-feature { grid-column: auto; }
+    .bn-card { padding: 22px 20px 24px; }
+  }
+  @media (max-width: 760px), (prefers-reduced-motion: reduce) { .bn-numeral, .bn-feature-body { transform: none; } }
+</style>
+
+<script>
+  import '../scripts/tilt';
+</script>

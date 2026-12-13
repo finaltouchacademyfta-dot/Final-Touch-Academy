@@ -1,0 +1,9 @@
+---
+import EnquiryPage from '../components/EnquiryPage.astro';
+import { handleEnquiryRequest } from '../lib/enquiry-page';
+
+export const prerender = false;
+const state = await handleEnquiryRequest(Astro, 'demo');
+import { t } from '../lib/copy';
+---
+<EnquiryPage intent="demo" state={state} />

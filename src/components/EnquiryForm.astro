@@ -1,0 +1,289 @@
+---
+/**
+ * Demo and consultation enquiry form. Works without JavaScript (posts to the
+ * page, which re-renders with the visitor's input and any errors); with
+ * JavaScript it shows only relevant fields, validates as you go and submits
+ * to /api/enquiry. A confirmation is shown only after the server has stored
+ * the enquiry.
+ */
+import Icon from './Icon.astro';
+import { formOptions, COUNTRIES, COUNTRY_CODES, TIME_ZONES, COUNTRY_TZ, getSite, slug } from '../lib/data';
+import { sessionOptions, sessionLabel } from '../lib/sessions';
+import { ROLES, DAYS, TIMES, TOPICS, CONSENT_TEXT } from '../server/validate.mjs';
+import { waDigits } from '../lib/whatsapp';
+import type { PageState } from '../lib/enquiry-page';
+
+interface Props { intent: 'demo' | 'consultation'; state: PageState }
+const { intent, state } = Astro.props;
+const [programmes, site] = await Promise.all([formOptions(), getSite()]);
+const v = state.values;
+const errors = state.errors ?? {};
+const one = (k: string) => (typeof v[k] === 'string' ? (v[k] as string) : Array.isArray(v[k]) ? String((v[k] as string[])[0] ?? '') : '');
+const many = (k: string) => (Array.isArray(v[k]) ? (v[k] as string[]) : v[k] ? [String(v[k])] : []);
+
+const isDemo = intent === 'demo';
+const programme = programmes.find((p) => p.value === one('programme'));
+const level = programme?.levels.find((l) => l.value === one('level'));
+const pendingSubject = one('subject');
+let subjects = many('subjects');
+if (!subjects.length && pendingSubject && level) { const t = level.subjects.find((s) => slug(s) === pendingSubject); if (t) subjects = [t]; }
+const role = one('role');
+const country = one('country');
+const timeZone = one('timeZone') || COUNTRY_TZ[country] || '';
+const tzList = timeZone && !TIME_ZONES.includes(timeZone) ? [timeZone, ...TIME_ZONES] : TIME_ZONES;
+const sessions = sessionOptions(level);
+const topic = one('topic') && TOPICS.some(([k]) => k === one('topic')) ? one('topic') : '';
+const days = many('days');
+const times = many('times');
+const checkAvailability = one('availability') === 'check';
+const levelHasSubjects = !!level && level.subjects.length > 0;
+const err = (k: string) => errors[k];
+const desc = (k: string, extra?: string) => [extra, err(k) ? `e-${k}` : ''].filter(Boolean).join(' ') || undefined;
+const errorCount = Object.keys(errors).filter((k) => k !== '_form').length;
+const fieldLabel: Record<string, string> = { role: 'Person completing the form', contactName: 'Your name', studentName: "Student's name", programme: 'Programme', level: 'Level', subjects: 'Subjects', otherSubjects: 'Subject', examSession: 'Examination session', country: 'Country', timeZone: 'Time zone', whatsapp: 'WhatsApp number', email: 'Email', topic: 'Topic', message: 'Message', challenges: 'Learning challenges', mentorPreferences: 'Mentor preferences', consent: 'Consent' };
+const clientConfig = JSON.stringify({ intent, programmes, countries: COUNTRIES, countryTz: COUNTRY_TZ, wa: site.contact.whatsapp ? waDigits(site.contact.whatsapp.e164) : null }).replace(/</g, '\\u003c');
+import { t } from '../lib/copy';
+---
+<div class="enquiry-wrap">
+  <div class="enquiry-fallback panel" id="enquiry-fallback" tabindex="-1" hidden></div>
+
+  <form class="enquiry" id="enquiry-form" method="post" novalidate data-intent={intent} data-pending-subject={pendingSubject || undefined} aria-describedby="f-time-note">
+    <div class="form-alert" id="form-alert" role="alert" tabindex="-1" hidden={!errorCount && !errors._form}>
+      {errors._form && <p>{errors._form}</p>}
+      {errorCount > 0 && (
+        <>
+          <p><strong>Please check {errorCount === 1 ? 'this field' : `these ${errorCount} fields`}:</strong></p>
+          <ul>{Object.entries(errors).filter(([k]) => k !== '_form').map(([k, m]) => <li><a href={`#f-${k}`}>{fieldLabel[k] ?? k}: {m}</a></li>)}</ul>
+        </>
+      )}
+    </div>
+
+    <input type="hidden" name="intent" value={intent} />
+    <input type="hidden" name="sourcePage" value={isDemo ? '/book-a-demo/' : '/book-a-consultation/'} />
+    <input type="hidden" name="idempotencyKey" value={state.idempotencyKey} />
+    <input type="hidden" name="formToken" value={state.formToken} />
+    <div class="hp" aria-hidden="true"><label for="f-website">{t("enquiry-form.leave-this-field-empty", "Leave this field empty")}</label><input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off" /></div>
+
+    <fieldset class="fs">
+      <legend class="fs-title">{t("enquiry-form.about-you", "About you")}</legend>
+      <fieldset class={`field${err('role') ? ' has-error' : ''}`} data-field="role" id="f-role" aria-describedby={desc('role')}>
+        <legend>{t("enquiry-form.who-is-completing-this-form", "Who is completing this form?")}</legend>
+        <div class="choices">
+          {ROLES.map(([value, label]) => (
+            <label class="choice"><input type="radio" name="role" value={value} checked={role === value} aria-invalid={err('role') ? 'true' : undefined} /><span>{label}</span></label>
+          ))}
+        </div>
+        <p class="error-text" id="e-role" hidden={!err('role')}>{err('role')}</p>
+      </fieldset>
+      <div class={`field${err('contactName') ? ' has-error' : ''}`} data-field="contactName">
+        <label for="f-contactName">{t("enquiry-form.your-name", "Your name")}</label>
+        <input class="input" id="f-contactName" name="contactName" autocomplete="name" maxlength="100" value={one('contactName')} aria-describedby={desc('contactName')} aria-invalid={err('contactName') ? 'true' : undefined} />
+        <p class="error-text" id="e-contactName" hidden={!err('contactName')}>{err('contactName')}</p>
+      </div>
+    </fieldset>
+
+    <fieldset class="fs">
+      <legend class="fs-title">{t("enquiry-form.about-the-student", "About the student")}</legend>
+      <p class="avail-note" data-avail-note hidden={!checkAvailability}><Icon name="info" size={18} />{t("enquiry-form.we-will-check-mentor-availability", "We will check mentor availability for this subject before arranging anything, and tell you honestly if we cannot find a suitable mentor.")}</p>
+      <div class={`field${err('studentName') ? ' has-error' : ''}`} data-field="studentName" hidden={role === 'student'}>
+        <label for="f-studentName">Student's name{!isDemo && <span class="opt"> {t("enquiry-form.optional", "(optional)")}</span>}</label>
+        <input class="input" id="f-studentName" name="studentName" autocomplete="off" maxlength="100" value={one('studentName')} aria-describedby={desc('studentName')} aria-invalid={err('studentName') ? 'true' : undefined} />
+        <p class="error-text" id="e-studentName" hidden={!err('studentName')}>{err('studentName')}</p>
+      </div>
+      <div class="row-2">
+        <div class={`field${err('programme') ? ' has-error' : ''}`} data-field="programme">
+          <label for="f-programme">Programme{!isDemo && <span class="opt"> {t("enquiry-form.optional-2", "(optional)")}</span>}</label>
+          <select class="select" id="f-programme" name="programme" aria-describedby={desc('programme')} aria-invalid={err('programme') ? 'true' : undefined}>
+            <option value="">{t("enquiry-form.choose-a-programme", "Choose a programme")}</option>
+            {programmes.map((p) => <option value={p.value} selected={programme?.value === p.value}>{p.label}</option>)}
+          </select>
+          <p class="error-text" id="e-programme" hidden={!err('programme')}>{err('programme')}</p>
+        </div>
+        <div class={`field${err('level') ? ' has-error' : ''}`} data-field="level" hidden={!!programme && programme.levels.length === 0}>
+          <label for="f-level">Class, qualification or level{!isDemo && <span class="opt"> {t("enquiry-form.optional-3", "(optional)")}</span>}</label>
+          <select class="select" id="f-level" name="level" aria-describedby={desc('level')} aria-invalid={err('level') ? 'true' : undefined}>
+            <option value="">{programme ? 'Choose a level' : 'Choose a level'}</option>
+            {programme
+              ? programme.levels.map((l) => <option value={l.value} selected={level?.value === l.value}>{l.label}</option>)
+              : programmes.filter((p) => p.levels.length).map((p) => <optgroup label={p.label}>{p.levels.map((l) => <option value={l.value}>{l.label}</option>)}</optgroup>)}
+          </select>
+          <p class="error-text" id="e-level" hidden={!err('level')}>{err('level')}</p>
+        </div>
+      </div>
+
+      {isDemo && (
+        <>
+          <fieldset class={`field${err('subjects') ? ' has-error' : ''}`} data-field="subjects" id="f-subjects" hidden={!levelHasSubjects} aria-describedby={desc('subjects')}>
+            <legend>{t("enquiry-form.subjects-required", "Subjects required")}</legend>
+            <div class="choices" data-subjects>
+              {level?.subjects.map((s) => (
+                <label class="choice"><input type="checkbox" name="subjects" value={s} checked={subjects.includes(s)} /><span>{s}</span></label>
+              ))}
+            </div>
+            <p class="error-text" id="e-subjects" hidden={!err('subjects')}>{err('subjects')}</p>
+          </fieldset>
+          <p class="hint js-only" data-subjects-hint hidden={!!level}>{t("enquiry-form.choose-a-programme-and-level", "Choose a programme and level to see the subjects.")}</p>
+          <div class={`field${err('otherSubjects') ? ' has-error' : ''}`} data-field="otherSubjects">
+            <label for="f-otherSubjects"><span data-other-label>{levelHasSubjects ? 'Another subject' : 'Subjects required'}</span>{levelHasSubjects && <span class="opt"> {t("enquiry-form.optional-4", "(optional)")}</span>}</label>
+            <input class="input" id="f-otherSubjects" name="otherSubjects" maxlength="200" autocomplete="off" value={one('otherSubjects')} aria-describedby={desc('otherSubjects')} aria-invalid={err('otherSubjects') ? 'true' : undefined} />
+            <p class="error-text" id="e-otherSubjects" hidden={!err('otherSubjects')}>{err('otherSubjects')}</p>
+          </div>
+          <div class={`field${err('examSession') ? ' has-error' : ''}`} data-field="examSession" hidden={sessions.length === 0}>
+            <label for="f-examSession"><span data-exam-label>{sessionLabel(level)}</span><span class="opt"> {t("enquiry-form.optional-5", "(optional)")}</span></label>
+            <select class="select" id="f-examSession" name="examSession" aria-describedby={desc('examSession')} aria-invalid={err('examSession') ? 'true' : undefined}>
+              <option value="">{t("enquiry-form.choose-if-known", "Choose if known")}</option>
+              {sessions.map((s) => <option value={s.value} selected={one('examSession') === s.value}>{s.label}</option>)}
+              <option value="not-decided" selected={one('examSession') === 'not-decided'}>{t("enquiry-form.not-decided-yet", "Not decided yet")}</option>
+            </select>
+            <p class="error-text" id="e-examSession" hidden={!err('examSession')}>{err('examSession')}</p>
+          </div>
+        </>
+      )}
+    </fieldset>
+
+    {!isDemo && (
+      <fieldset class="fs">
+        <legend class="fs-title">{t("enquiry-form.what-you-would-like-to", "What you would like to discuss")}</legend>
+        <fieldset class={`field${err('topic') ? ' has-error' : ''}`} data-field="topic" id="f-topic" aria-describedby={desc('topic')}>
+          <legend>{t("enquiry-form.topic", "Topic")}</legend>
+          <div class="choices">
+            {TOPICS.map(([value, label]) => <label class="choice"><input type="radio" name="topic" value={value} checked={topic === value} /><span>{label}</span></label>)}
+          </div>
+          <p class="error-text" id="e-topic" hidden={!err('topic')}>{err('topic')}</p>
+        </fieldset>
+        <p class="hint" data-scholarship-note hidden={topic !== 'scholarship'}>{t("enquiry-form.scholarship-support-is-considered-individually", "Scholarship support is considered individually and is not guaranteed. Our team will explain what information is needed.")}</p>
+        <div class={`field${err('message') ? ' has-error' : ''}`} data-field="message">
+          <label for="f-message">{t("enquiry-form.tell-us-a-little-more", "Tell us a little more")} <span class="opt">{t("enquiry-form.optional-6", "(optional)")}</span></label>
+          <textarea class="textarea" id="f-message" name="message" maxlength="1000" rows="4" aria-describedby={desc('message')} aria-invalid={err('message') ? 'true' : undefined}>{one('message')}</textarea>
+          <p class="error-text" id="e-message" hidden={!err('message')}>{err('message')}</p>
+        </div>
+      </fieldset>
+    )}
+
+    <fieldset class="fs">
+      <legend class="fs-title">{t("enquiry-form.location-and-preferred-times", "Location and preferred times")}</legend>
+      <div class="row-2">
+        <div class={`field${err('country') ? ' has-error' : ''}`} data-field="country">
+          <label for="f-country">{t("enquiry-form.country", "Country")}</label>
+          <select class="select" id="f-country" name="country" autocomplete="country-name" aria-describedby={desc('country')} aria-invalid={err('country') ? 'true' : undefined}>
+            <option value="">{t("enquiry-form.choose-a-country", "Choose a country")}</option>
+            {COUNTRIES.map(([name]) => <option value={name} selected={country === name}>{name}</option>)}
+          </select>
+          <p class="error-text" id="e-country" hidden={!err('country')}>{err('country')}</p>
+        </div>
+        <div class={`field${err('timeZone') ? ' has-error' : ''}`} data-field="timeZone">
+          <label for="f-timeZone">{t("enquiry-form.time-zone", "Time zone")}</label>
+          <select class="select" id="f-timeZone" name="timeZone" aria-describedby={desc('timeZone')} aria-invalid={err('timeZone') ? 'true' : undefined}>
+            <option value="">{t("enquiry-form.choose-a-time-zone", "Choose a time zone")}</option>
+            {tzList.map((tz) => <option value={tz} selected={timeZone === tz}>{tz.replace(/_/g, ' ')}</option>)}
+          </select>
+          <p class="error-text" id="e-timeZone" hidden={!err('timeZone')}>{err('timeZone')}</p>
+        </div>
+      </div>
+      <fieldset class="field">
+        <legend>{t("enquiry-form.preferred-days", "Preferred days")} <span class="opt">{t("enquiry-form.optional-7", "(optional)")}</span></legend>
+        <div class="choices">{DAYS.map(([value, label]) => <label class="choice"><input type="checkbox" name="days" value={value} checked={days.includes(value)} /><span>{label.slice(0, 3)}<span class="sr-only">{label.slice(3)}</span></span></label>)}</div>
+      </fieldset>
+      <fieldset class="field">
+        <legend>{t("enquiry-form.preferred-times", "Preferred times")} <span class="opt">{t("enquiry-form.optional-in-the-student-s", "(optional, in the student's time zone)")}</span></legend>
+        <div class="choices">{TIMES.map(([value, label]) => <label class="choice"><input type="checkbox" name="times" value={value} checked={times.includes(value)} /><span>{label}</span></label>)}</div>
+      </fieldset>
+      <p class="time-note" id="f-time-note"><Icon name="clock" size={18} />{t("enquiry-form.your-preferred-time-is-a", "Your preferred time is a request. Our team will contact you to confirm availability.")}</p>
+    </fieldset>
+
+    <fieldset class="fs">
+      <legend class="fs-title">{t("enquiry-form.how-we-can-reach-you", "How we can reach you")}</legend>
+      <div class="row-2">
+        <div class={`field${err('whatsapp') ? ' has-error' : ''}`} data-field="whatsapp">
+          <label for="f-whatsapp">{t("enquiry-form.whatsapp-number", "WhatsApp number")}</label>
+          <p class="hint" id="h-whatsapp">{t("enquiry-form.any-country-include-the-country", "Any country: include the country code, for example +880, +44 or +966.")}</p>
+          <input class="input" id="f-whatsapp" name="whatsapp" type="tel" inputmode="tel" autocomplete="tel" maxlength="24" value={one('whatsapp')} aria-describedby={desc('whatsapp', 'h-whatsapp')} aria-invalid={err('whatsapp') ? 'true' : undefined} />
+          <p class="error-text" id="e-whatsapp" hidden={!err('whatsapp')}>{err('whatsapp')}</p>
+        </div>
+        <div class={`field${err('email') ? ' has-error' : ''}`} data-field="email">
+          <label for="f-email">{t("enquiry-form.email", "Email")} <span class="opt">{t("enquiry-form.optional-8", "(optional)")}</span></label>
+          <p class="hint" id="h-email">{t("enquiry-form.only-if-you-would-like", "Only if you would like updates by email too.")}</p>
+          <input class="input" id="f-email" name="email" type="email" autocomplete="email" maxlength="120" value={one('email')} aria-describedby={desc('email', 'h-email')} aria-invalid={err('email') ? 'true' : undefined} />
+          <p class="error-text" id="e-email" hidden={!err('email')}>{err('email')}</p>
+        </div>
+      </div>
+    </fieldset>
+
+    {isDemo && (
+      <fieldset class="fs">
+        <legend class="fs-title">{t("enquiry-form.anything-else", "Anything else")} <span class="opt">{t("enquiry-form.optional-9", "(optional)")}</span></legend>
+        <div class={`field${err('challenges') ? ' has-error' : ''}`} data-field="challenges">
+          <label for="f-challenges">{t("enquiry-form.current-learning-challenges", "Current learning challenges")}</label>
+          <p class="hint" id="h-challenges">{t("enquiry-form.for-example-topics-that-feel", "For example, topics that feel difficult, or confidence before tests.")}</p>
+          <textarea class="textarea" id="f-challenges" name="challenges" maxlength="1000" rows="3" aria-describedby={desc('challenges', 'h-challenges')}>{one('challenges')}</textarea>
+          <p class="error-text" id="e-challenges" hidden={!err('challenges')}>{err('challenges')}</p>
+        </div>
+        <div class={`field${err('mentorPreferences') ? ' has-error' : ''}`} data-field="mentorPreferences">
+          <label for="f-mentorPreferences">{t("enquiry-form.preferred-mentor-requirements", "Preferred mentor requirements")}</label>
+          <p class="hint" id="h-mentorPreferences">{t("enquiry-form.for-example-explanations-in-bangla", "For example, explanations in Bangla, or a female mentor.")}</p>
+          <textarea class="textarea" id="f-mentorPreferences" name="mentorPreferences" maxlength="1000" rows="3" aria-describedby={desc('mentorPreferences', 'h-mentorPreferences')}>{one('mentorPreferences')}</textarea>
+          <p class="error-text" id="e-mentorPreferences" hidden={!err('mentorPreferences')}>{err('mentorPreferences')}</p>
+        </div>
+      </fieldset>
+    )}
+
+    <div class={`field consent${err('consent') ? ' has-error' : ''}`} data-field="consent">
+      <label class="check" for="f-consent">
+        <input type="checkbox" id="f-consent" name="consent" value="yes" checked={one('consent') === 'yes'} aria-describedby={desc('consent')} aria-invalid={err('consent') ? 'true' : undefined} />
+        <span>{CONSENT_TEXT} <a class="text-link" href="/privacy-policy/">{t("enquiry-form.privacy-policy", "Privacy Policy")}</a></span>
+      </label>
+      <p class="error-text" id="e-consent" hidden={!err('consent')}>{err('consent')}</p>
+    </div>
+
+    <div class="submit-row">
+      <button class="btn btn-primary" type="submit" id="f-submit">{isDemo ? 'Send demo request' : 'Send consultation request'}</button>
+      <p class="tiny muted">{t("enquiry-form.sending-this-form-does-not", "Sending this form does not confirm a mentor, a time slot or admission. We will contact you to discuss the next step.")}</p>
+    </div>
+  </form>
+
+  <div class="enquiry-result edge" id="enquiry-result" tabindex="-1" hidden></div>
+  <script type="application/json" id="enquiry-config" set:html={clientConfig} />
+</div>
+
+<style>
+  .enquiry-wrap { position: relative; }
+  .enquiry { display: grid; gap: 34px; }
+  .fs { display: grid; gap: 20px; padding-top: 26px; border-top: 1px solid var(--line); }
+  .fs:first-of-type { border-top: 0; padding-top: 0; }
+  .fs-title { font-family: var(--font-sans); font-size: 1.12rem !important; font-weight: 600; color: var(--ivory); margin-bottom: 4px !important; }
+  .row-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+  .row-2 > [hidden] { display: none; }
+  .hp { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+  :global(html:not(.js)) .js-only { display: none; }
+  .avail-note, .time-note { display: flex; gap: 10px; align-items: flex-start; margin: 0; padding: 12px 14px; border-radius: var(--r-s); border: 1px solid var(--gold-hair); background: rgba(var(--gold-rgb), 0.05); font-size: 0.93rem; color: var(--text); }
+  .avail-note :global(svg), .time-note :global(svg) { color: var(--gold); flex: none; margin-top: 2px; }
+  .hint { margin: 0; font-size: 0.86rem; color: var(--muted); }
+  .form-alert { padding: 16px 18px; border: 1px solid rgba(242, 157, 136, 0.5); border-radius: var(--r-s); background: rgba(242, 157, 136, 0.06); color: var(--ivory); }
+  .form-alert p { margin: 0 0 8px; }
+  .form-alert ul { padding-left: 1.1em; display: grid; gap: 4px; }
+  .form-alert a { color: var(--error); text-decoration: underline; text-underline-offset: 0.2em; }
+  .consent .check { font-weight: 400; }
+  .consent .check span { font-size: 0.95rem; color: var(--text); font-weight: 400; }
+  .submit-row { display: grid; gap: 12px; justify-items: start; }
+  .submit-row .btn { min-width: 240px; }
+  .submit-row p { margin: 0; max-width: 60ch; }
+  .enquiry-fallback { margin-bottom: 28px; padding: 22px 24px; }
+  .enquiry-result { padding: clamp(24px, 4vw, 40px); --edge-fill: linear-gradient(160deg, var(--surface-hi), var(--surface-lo)); }
+  .enquiry-fallback:focus, .enquiry-result:focus, .form-alert:focus { outline: none; }
+  .enquiry-fallback :global(.fb-title) { font-size: 1.2rem; margin-bottom: 10px; }
+  .enquiry-fallback :global(p) { color: var(--text); max-width: 62ch; }
+  .enquiry-result :global(.res-title) { font-size: clamp(1.8rem, 3vw, 2.4rem); margin-bottom: 14px; }
+  .enquiry-result :global(.res-lead) { font-size: 1.12rem; color: var(--ivory); max-width: 56ch; }
+  .enquiry-result :global(.res-ref) { padding: 12px 16px; border: 1px dashed var(--gold-line); border-radius: var(--r-s); display: inline-block; }
+  .enquiry-result :global(.res-ref strong) { color: var(--gold-soft); letter-spacing: 0.04em; }
+  .enquiry-result :global(.res-sub) { font-size: 1.02rem; margin: 18px 0 10px; }
+  .enquiry-result :global(.res-steps) { padding-left: 1.2em; display: grid; gap: 6px; margin-bottom: 16px; color: var(--text); }
+  .enquiry-result :global(.res-steps li::marker) { color: var(--gold); }
+  .enquiry-result :global(.res-note), .enquiry-result :global(.res-small) { font-size: 0.92rem; color: var(--muted); }
+  .enquiry-result :global(.btn-row) { margin-top: 18px; }
+  @media (max-width: 640px) { .row-2 { grid-template-columns: minmax(0, 1fr); } .submit-row .btn { width: 100%; } }
+</style>
+
+<script>
+  import '../scripts/enquiry-form';
+</script>

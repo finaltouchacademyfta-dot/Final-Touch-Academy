@@ -1,0 +1,34 @@
+---
+/**
+ * Leadership portrait: the approved photograph when supplied, otherwise a
+ * clearly labelled placeholder (never a stand-in face).
+ */
+interface Props { photo?: string | null; alt?: string | null; name?: string | null; role: string; size?: 'lg' | 'sm' }
+const { photo, alt, name, role, size = 'lg' } = Astro.props;
+const initials = (name ?? '').replace(/^MD\s+/i, '').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('');
+import { t } from '../lib/copy';
+---
+<figure class={`portrait portrait--${size} frame`}>
+  {photo ? (
+    <img src={photo} alt={alt ?? `${name ?? role}, ${role}`} loading="lazy" decoding="async" width="720" height="900" />
+  ) : (
+    <div class="pt-empty" role="img" aria-label={`Photograph of the ${role.toLowerCase()} to be added`}>
+      <span class="pt-arch" aria-hidden="true"></span>
+      {initials ? <span class="pt-initials brand-heading foil" aria-hidden="true">{initials}</span> : (
+        <svg class="pt-icon" viewBox="0 0 64 64" fill="none" aria-hidden="true"><circle cx="32" cy="24" r="10" /><path d="M14 54c2-10 9.5-16 18-16s16 6 18 16" /></svg>
+      )}
+      {size === 'lg' && <span class="pt-note">{t("portrait.photograph-to-be-added", "Photograph to be added")}</span>}
+    </div>
+  )}
+</figure>
+<style>
+  .portrait { margin: 0; overflow: hidden; aspect-ratio: 4 / 5; padding: 0; }
+  .portrait img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease); }
+  :global(.zoom-host:hover) .portrait img { transform: scale(1.035); }
+  .pt-empty { position: relative; width: 100%; height: 100%; display: grid; place-items: center; background: radial-gradient(80% 60% at 50% 38%, rgba(var(--gold-rgb), 0.12), transparent 70%), linear-gradient(180deg, var(--surface), var(--surface-lo)); }
+  .pt-arch { position: absolute; left: 50%; top: 14%; width: 62%; aspect-ratio: 3 / 4; transform: translateX(-50%); border: 1px solid rgba(var(--gold-rgb), 0.28); border-radius: 999px 999px 18px 18px; }
+  .pt-initials { position: relative; font-size: clamp(2.6rem, 6vw, 4.2rem); letter-spacing: 0.06em; }
+  .portrait--sm .pt-initials { font-size: 1.8rem; }
+  .pt-icon { position: relative; width: 38%; stroke: var(--gold); stroke-width: 1.4; opacity: 0.85; }
+  .pt-note { position: absolute; bottom: 7%; left: 0; right: 0; text-align: center; font-size: 0.78rem; color: var(--faint); letter-spacing: 0.02em; }
+</style>

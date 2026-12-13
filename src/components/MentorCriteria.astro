@@ -1,0 +1,19 @@
+---
+import Icon from './Icon.astro';
+import { getApproach } from '../lib/data';
+const { mentorCriteria } = await getApproach();
+import { t } from '../lib/copy';
+---
+<ul class="criteria-full">
+  {mentorCriteria.map((c) => (
+    <li data-reveal><Icon name="check" size={20} /><div><h3>{c.title}</h3><p>{c.text}</p></div></li>
+  ))}
+</ul>
+<style>
+  .criteria-full { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(24px, 4vw, 56px); }
+  .criteria-full li { display: flex; gap: 14px; padding: 22px 0; border-top: 1px solid var(--line); }
+  .criteria-full :global(svg) { color: var(--gold); flex: none; margin-top: 3px; }
+  .criteria-full h3 { font-size: 1.05rem; margin-bottom: 6px; }
+  .criteria-full p { margin: 0; color: var(--muted); }
+  @media (max-width: 700px) { .criteria-full { grid-template-columns: minmax(0, 1fr); } }
+</style>
