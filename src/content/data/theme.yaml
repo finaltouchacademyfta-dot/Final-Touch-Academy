@@ -27,7 +27,7 @@
     openingSequence: true   # logo opening on the first homepage visit
     smoothScroll: true      # smooth scrolling on computers
     lightRing: true         # the moving golden ring in the hero
-    pointerRing: true       # the gold ring that follows the mouse
+    pointerRing: false       # the gold ring that follows the mouse
     pinnedSections: true    # manifesto and journey held on screen while scrolling
     magneticButtons: true   # buttons drawn slightly towards the mouse
     heroAutoplay: true      # hero slides change by themselves
