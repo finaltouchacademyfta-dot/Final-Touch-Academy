@@ -1,0 +1,63 @@
+# ------------------------------------------------------------------
+# Fees, shown to every visitor in their own currency.
+#
+# How it works
+# - Write each plan's fee in the base currency (BDT). Visitors see it converted
+#   into their currency (chosen automatically from their country, and they can
+#   switch). Converted figures are marked "approx.".
+# - For an exact fee in another currency, add it under `prices`, for example
+#   prices: { BDT: 4000, USD: 39, GBP: 31 }. Exact fees are shown as they are.
+# - `rates` says how much of each currency one BDT buys. Update them here or in
+#   the Owner Portal; `autoRates: true` refreshes them at each build when the
+#   build can reach the rates service, and keeps these values otherwise.
+# - Keep `published: false` until the academy approves real fees. The live site
+#   then shows the "personalised plan" message instead of prices.
+#   `sampleInPreview` only affects the review preview, never the live site.
+# ------------------------------------------------------------------
+- id: pricing
+  published: false
+  sampleInPreview: true
+  title: Fees in your currency
+  headline: Discuss a personalised learning plan.
+  intro: Fees depend on the academic level, the number of subjects and the teaching arrangement. They are shown in your currency and confirmed in writing before enrolment.
+  note: Converted amounts are approximate and follow the exchange rates set by the academy. The fee you pay is confirmed in writing before enrolment.
+  baseCurrency: BDT
+  fallbackCurrency: USD
+  autoRates: false
+  currencies: [BDT, USD, GBP, EUR, SAR, AED, QAR, KWD, OMR, BHD, MYR, SGD, INR, CAD, AUD, JPY]
+  rates:
+    updated: "2026-12-13"
+    source: Manual sample rates for review. Replace with current rates before publishing.
+    values: { BDT: 1, USD: 0.0082, GBP: 0.0064, EUR: 0.0075, SAR: 0.0308, AED: 0.0301, QAR: 0.0299, KWD: 0.00252, OMR: 0.00316, BHD: 0.00309, MYR: 0.0346, SGD: 0.0106, INR: 0.71, CAD: 0.0114, AUD: 0.0124, JPY: 1.24 }
+  # Round converted amounts to a sensible step in each currency.
+  rounding: { BDT: 50, USD: 1, GBP: 1, EUR: 1, SAR: 5, AED: 5, QAR: 5, KWD: 0.5, OMR: 0.5, BHD: 0.5, MYR: 5, SGD: 1, INR: 50, CAD: 1, AUD: 1, JPY: 100 }
+  # Plans. The amounts below are SAMPLE figures for the review preview only.
+  plans:
+    - id: one-subject
+      name: One subject
+      summary: One to one mentorship in a single subject.
+      period: per month
+      prices: { BDT: 4000 }
+      includes:
+        - Three one to one classes a week
+        - A mentor matched to the curriculum
+        - Progress follow-up with guardians
+    - id: two-subjects
+      name: Two subjects
+      summary: Two subjects with the same care and follow-up.
+      period: per month
+      prices: { BDT: 7500 }
+      highlight: true
+      includes:
+        - Three classes a week in each subject
+        - Mentors matched to each subject
+        - Monthly progress summary
+    - id: test-preparation
+      name: IELTS or SAT
+      summary: Structured preparation for the test date you are aiming for.
+      period: per month
+      prices: { BDT: 6000 }
+      includes:
+        - Diagnostic start and study plan
+        - Timed practice with feedback
+        - Speaking or writing review

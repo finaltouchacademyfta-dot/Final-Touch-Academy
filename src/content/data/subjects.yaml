@@ -1,0 +1,362 @@
+# ------------------------------------------------------------------
+# Subject areas. Subjects with `page: true` get their own page at
+# /subjects/<id>/. Valid qualifications are read from qualifications.yaml.
+# ------------------------------------------------------------------
+- id: mathematics
+  name: Mathematics
+  page: true
+  order: 1
+  keywords: [maths, math, algebra, additional mathematics, further mathematics, further pure mathematics, pure mathematics, calculus]
+  lead: One to one mentorship that builds conceptual understanding first, then the problem-solving habits and structured practice that examinations reward.
+  whoFor:
+    - Students who can follow worked examples but lose confidence when a question looks unfamiliar.
+    - Students moving up to Additional, Further or Further Pure Mathematics who need a firmer base in algebra.
+    - Students preparing for a specific examination series who want a clear revision structure.
+    - Capable students who lose marks to careless errors and need reliable checking habits.
+  challenges:
+    - Algebra that is only half understood, which makes every later topic feel harder.
+    - Memorised methods that break down when a question is phrased differently.
+    - Lost marks from missing working, early rounding or misreading what is asked.
+    - Running out of time because each question is approached from scratch.
+  covers:
+    - Diagnosing which ideas are secure and which need rebuilding.
+    - Explaining the reasoning behind each method, not only the steps.
+    - Problem-solving strategies for multi-step and unfamiliar questions.
+    - Structured practice that moves from guided, to independent, to timed.
+    - Examination technique, including presenting working, checking answers and managing time.
+  foundation: When a gap goes back several years, such as fractions, negative numbers or rearranging formulae, the mentor addresses it directly rather than working around it. Short, focused practice on the underlying skill usually makes the current topic much easier to follow.
+  examPractice:
+    - Past-paper questions selected by topic before full timed papers.
+    - Reading mark schemes so students see where method marks are awarded.
+    - A personal list of recurring errors and how to avoid them.
+  homework: Homework is set in small, purposeful amounts and reviewed at the start of the next class, so mistakes are discussed while they are still fresh.
+  faqs:
+    - q: Can you help with Additional, Further or Further Pure Mathematics?
+      a: These are distinct qualifications with their own content. Additional Mathematics is a Cambridge IGCSE and O Level subject, Further Pure Mathematics is a Pearson Edexcel International GCSE subject, and Further Mathematics is offered at AS and A Level by both boards. Mentor availability for each is confirmed during matching.
+    - q: My child understands in class but cannot do the homework. Why?
+      a: Following an explanation and producing a method independently are different skills. Sessions include time for the student to work while the mentor follows their reasoning, which shows exactly where understanding breaks down.
+
+- id: english
+  name: English
+  page: true
+  order: 2
+  keywords: [english language, english literature, literature in english, first language, second language, esl, writing, essay, set texts]
+  lead: Mentorship that treats language skills, analytical writing and literature as different disciplines, matched to what the student's own qualification asks for.
+  whoFor:
+    - Students taking a first language, second language or English Language qualification.
+    - Literature students who find it hard to move from summary to analysis.
+    - Students whose ideas are strong but whose written expression does not yet show it.
+    - Students preparing for directed writing, composition or comparative tasks.
+  challenges:
+    - Retelling a text instead of analysing how meaning is created.
+    - A limited range of vocabulary and sentence structure under timed conditions.
+    - Misreading what a task requires, especially in directed writing and summary questions.
+    - Skipping planning, so essays lose direction halfway through.
+  covers:
+    - Reading for meaning, inference and the writer's choices.
+    - Analytical paragraphs that link evidence and explanation back to the question.
+    - Clear, accurate writing for different purposes and audiences.
+    - Literature study of themes, characters, context and set texts, where the qualification includes them.
+    - Timed practice with feedback on both content and expression.
+  foundation: Grammar, punctuation and sentence control are taught through the student's own writing, so improvements carry over into the examination room.
+  examPractice:
+    - Task-by-task practice for the components in the student's specification.
+    - Annotated feedback on full answers, not only marks.
+    - Planning drills so students can organise a response in a few minutes.
+  homework: Writing tasks come back with specific comments for the student to act on, so each draft shows a clear improvement on the last.
+  note: English Language and English Literature are separate qualifications with different assessment. Cambridge uses the title Literature in English, Pearson Edexcel uses English Literature, and the language options differ between boards. We confirm the exact qualification and components at the start.
+  faqs:
+    - q: Do you teach English as a Second Language and First Language English?
+      a: Both are supported where they exist for the student's board. They assess different skills, so the mentor follows the specific syllabus rather than a general English course.
+    - q: Do you cover set texts for literature?
+      a: Yes, for the texts on the student's specification and examination series. Please list the texts when you enquire so we can match a suitable mentor.
+
+- id: physics
+  name: Physics
+  page: true
+  order: 3
+  keywords: [mechanics, electricity, waves, forces, physics calculations]
+  lead: Mentorship that connects physical ideas to the mathematics behind them, so students can explain, calculate and apply rather than simply recall.
+  whoFor:
+    - Students who know the formulae but struggle to decide which one a question needs.
+    - Students who find calculations, units and graphs the hardest part of physics.
+    - Students moving to AS or A Level who need a firmer base in mechanics and electricity.
+    - Students preparing for structured and extended-response questions.
+  challenges:
+    - Treating physics as a list of equations rather than a set of connected ideas.
+    - Errors with units, significant figures and rearranging equations.
+    - Difficulty interpreting graphs and experimental data.
+    - Explanations in everyday language where precise terms are needed.
+  covers:
+    - Core concepts explained with diagrams, examples and everyday applications.
+    - Step-by-step approaches to calculations, including units and rearrangement.
+    - Graph and data skills such as gradients, areas, uncertainties and trends.
+    - Precise explanations using the language mark schemes expect.
+    - Practical and experimental skills as they appear in written questions.
+  foundation: Where mathematical skills are holding a student back, sessions include short practice on rearranging, standard form and graph work alongside the physics topic.
+  examPractice:
+    - Topic-based past-paper questions, then mixed timed practice.
+    - A reliable method for breaking down multi-step calculations.
+    - Mark-scheme review for the wording of explanation questions.
+  homework: Problems practise one idea at a time before topics are mixed, and answers are reviewed together in the next class.
+  note: Online sessions can guide students through experimental methods, data analysis and practical-based questions. They do not replace laboratory access, and they do not change the official arrangements for practical assessment, which are managed by the student's school or examination centre.
+  faqs:
+    - q: Can practical work be supported online?
+      a: The mentor can explain methods, help analyse results and practise practical-style written questions. Hands-on laboratory work and any official practical assessment remain the responsibility of the school or examination centre.
+    - q: Do you teach both Cambridge and Pearson Edexcel physics?
+      a: Both boards are covered at the levels listed on this page. Their specifications differ, so the mentor follows the student's exact qualification.
+
+- id: chemistry
+  name: Chemistry
+  page: true
+  order: 4
+  keywords: [moles, organic chemistry, bonding, reactions, titration]
+  lead: Mentorship that builds a clear picture of particles, reactions and quantities, so chemistry stops feeling like a list of facts.
+  whoFor:
+    - Students who find moles, equations and calculations confusing.
+    - Students who memorise reactions without understanding why they happen.
+    - Students meeting organic chemistry, or AS and A Level, for the first time.
+    - Students who lose marks on explanation and practical-based questions.
+  challenges:
+    - Unsteady foundations in atomic structure and bonding, which affect every later topic.
+    - Mole calculations and balancing equations under time pressure.
+    - Organic reactions learned as isolated facts rather than patterns.
+    - Vague explanations that miss the specific chemical terms required.
+  covers:
+    - Particle-level explanations of structure, bonding and reactions.
+    - Quantitative chemistry, including moles, concentrations, yields and titration calculations.
+    - Patterns in the periodic table and in organic reaction pathways.
+    - Practical techniques and data interpretation as tested in written papers.
+    - Precise explanations that match mark-scheme language.
+  foundation: Calculation skills are practised on their own before they are combined with new chemistry, so the student deals with one difficulty at a time.
+  examPractice:
+    - Past-paper questions grouped by skill, such as calculations, explanations and practical analysis.
+    - Mechanism and reaction-pathway practice for organic chemistry where relevant.
+    - Timed mixed papers as the examination approaches.
+  homework: Short sets of calculation and explanation questions are reviewed each class, and recurring errors are tracked over time.
+  note: Online sessions can guide students through experimental methods, data analysis and practical-based questions. They do not replace laboratory access, and they do not change the official arrangements for practical assessment, which are managed by the student's school or examination centre.
+  faqs:
+    - q: My child struggles with moles. Where do you start?
+      a: Usually with what a mole represents and why chemists need it, before any formula. Once the idea is clear, calculations are practised in small steps until the student can set them up independently.
+    - q: Is laboratory work included?
+      a: Sessions explain practical methods and help with data analysis and practical-style questions. They do not replace laboratory work or official practical assessment arrangements.
+
+- id: biology
+  name: Biology
+  page: true
+  order: 5
+  keywords: [cells, genetics, ecology, human biology, biology terminology]
+  lead: Mentorship that turns a large syllabus into connected understanding, with careful attention to precise terminology and data skills.
+  whoFor:
+    - Students who find the volume of content overwhelming.
+    - Students who understand topics but lose marks for imprecise wording.
+    - Students who need support with graphs, data and experimental questions.
+    - Students preparing for AS and A Level biology after a weaker start.
+  challenges:
+    - Memorising definitions without understanding the processes behind them.
+    - Answers that lack specific terms or enough detail.
+    - Difficulty interpreting unfamiliar data, graphs and experimental results.
+    - Revision that rereads notes instead of practising recall.
+  covers:
+    - Processes explained as connected systems, from cells to whole organisms.
+    - Accurate terminology and well-structured extended answers.
+    - Data handling, including graphs, calculations, variables and evaluating methods.
+    - Revision strategies that build long-term retention.
+    - Practical and experimental skills as assessed in written papers.
+  foundation: Key ideas such as cell structure, transport and enzymes are made secure early, because so many later topics depend on them.
+  examPractice:
+    - Past-paper questions with attention to command words such as describe, explain and evaluate.
+    - Applying known principles to unfamiliar contexts.
+    - Timed papers with a review of where marks were gained and lost.
+  homework: Homework mixes short recall practice with application questions, so knowledge is both remembered and usable.
+  note: Online sessions can guide students through experimental methods, data analysis and practical-based questions. They do not replace laboratory access, and they do not change the official arrangements for practical assessment, which are managed by the student's school or examination centre.
+  faqs:
+    - q: How do you handle such a large syllabus?
+      a: The mentor maps the syllabus with the student, secures the foundational topics first and uses regular recall practice so earlier content is not forgotten.
+    - q: Can you help with practical questions?
+      a: Yes, for methods, data analysis and practical-style questions in written papers. Laboratory work and official practical assessments remain with the school or examination centre.
+
+- id: computing
+  name: Computer Science and ICT
+  page: true
+  order: 6
+  keywords: [computer science, ict, information technology, programming, coding, algorithms, pseudocode]
+  lead: Mentorship for programming, computational thinking and computer systems, with ICT and Information Technology treated as the separate qualifications they are.
+  whoFor:
+    - Students learning to program who find it hard to write code from a blank page.
+    - Students who want a clearer understanding of computer systems, data and networks.
+    - Students taking ICT or Information Technology, which focus on applying software and systems.
+    - Students preparing for problem-solving and algorithm questions.
+  challenges:
+    - Reading code comfortably but struggling to design solutions independently.
+    - Uncertainty with pseudocode conventions, trace tables and algorithm design.
+    - Theory learned as definitions without seeing how the ideas connect.
+    - Unfamiliarity with practical tasks or scenario-based questions in ICT.
+  covers:
+    - Computational thinking, including decomposition, abstraction and algorithm design.
+    - Programming fundamentals in the language the student's course uses.
+    - Pseudocode, flowcharts and trace tables as set out in the specification.
+    - Computer systems, data representation, networks and security.
+    - For ICT and Information Technology, applying software, systems and data to scenarios.
+  foundation: Programming skills are built through short, frequent exercises, starting with reading and tracing code before writing it.
+  examPractice:
+    - Algorithm and trace-table practice under timed conditions.
+    - Theory answers written with precise, mark-scheme vocabulary.
+    - Scenario-based questions for ICT and Information Technology.
+  homework: Coding tasks and short theory quizzes are reviewed together, with the student explaining their solution before looking at alternatives.
+  note: Computer Science and ICT are different subjects. Cambridge offers both at AS and A Level, Pearson Edexcel's International A Level offers Information Technology but not Computer Science, and Cambridge O Level offers Computer Science but not ICT.
+  faqs:
+    - q: Which programming language do you use?
+      a: The one required or recommended by the student's specification and school. We confirm this during matching so the mentor works in the same language.
+    - q: Does online teaching work for practical ICT tasks?
+      a: Yes for learning the skills, using screen sharing. Any official practical assessment is run by the school or examination centre under the board's rules.
+
+- id: accounting
+  name: Accounting
+  page: true
+  order: 7
+  keywords: [double entry, financial statements, ledger, ratios, bookkeeping]
+  lead: Mentorship that explains why the double-entry system works, so students can prepare and interpret accounts with confidence.
+  whoFor:
+    - Students who can follow a worked example but cannot start a question independently.
+    - Students whose small errors throw out an entire set of accounts.
+    - Students who need stronger written analysis and evaluation.
+    - Students moving to AS or A Level after IGCSE, O Level or International GCSE.
+  challenges:
+    - A weak grasp of double entry, which causes problems in every later topic.
+    - Formatting errors in financial statements.
+    - Difficulty with adjustments, ratios and interpreting results.
+    - Written answers that describe instead of analysing or evaluating.
+  covers:
+    - Double entry and the accounting cycle explained from first principles.
+    - Financial statements with correct formats and adjustments.
+    - Ratio analysis and interpreting financial information.
+    - Written analysis, evaluation and recommendations.
+    - Timed question practice with a focus on accuracy.
+  foundation: Sessions return to ledger entries and trial balances whenever later topics reveal confusion there, because accurate fundamentals prevent errors from compounding.
+  examPractice:
+    - Topic-based questions before full papers.
+    - Format checklists for statements to reduce avoidable errors.
+    - Evaluation questions practised against mark-scheme criteria.
+  homework: Questions are set in manageable amounts and reviewed line by line, so the student learns to locate their own errors.
+  faqs:
+    - q: Is accounting suitable for a student with no background in it?
+      a: Yes. The mentor starts with the logic of double entry and builds gradually. Students beginning at AS Level without earlier study may need a little extra time on foundations.
+    - q: Do you help with written evaluation questions?
+      a: Yes. Analysis and evaluation are practised regularly, because they carry significant marks at higher levels.
+
+- id: business
+  name: Business
+  page: true
+  order: 8
+  keywords: [business studies, marketing, case study, break-even, management]
+  lead: Mentorship that connects business theory to real decisions, with regular practice in applying, analysing and evaluating.
+  whoFor:
+    - Students who know the definitions but struggle to apply them to a case study.
+    - Students whose answers are too descriptive to reach the higher marks.
+    - Students who need support with business calculations.
+    - Students moving from IGCSE, O Level or International GCSE to AS and A Level.
+  challenges:
+    - Answers that repeat theory without applying it to the business in the question.
+    - Analysis that stops short of explaining consequences step by step.
+    - Unsupported conclusions in evaluation questions.
+    - Uncertainty with calculations such as break-even, ratios and cash flow.
+  covers:
+    - Core topics across people, marketing, operations, finance and strategy.
+    - Applying theory to case studies and real organisations.
+    - Chains of analysis and justified evaluation.
+    - Business calculations and what the results mean.
+    - Timed responses to data-response and case-study questions.
+  foundation: Key terms are made precise first, then practised in context, so the student can use them accurately in longer answers.
+  examPractice:
+    - Case-study practice with structured planning.
+    - Separate feedback on application, analysis and evaluation.
+    - Timed extended answers as the examination approaches.
+  homework: Short written answers are revised after feedback, so the student can see how a description becomes analysis.
+  note: Cambridge uses the title Business Studies at IGCSE and O Level and Business at AS and A Level, while Pearson Edexcel uses Business. Content and assessment differ, so the mentor follows the student's own specification.
+  faqs:
+    - q: How do you improve evaluation answers?
+      a: By practising a clear structure that weighs both sides, considers the specific context and reaches a justified judgement. Students compare their answers with mark-scheme criteria to see what lifts a response.
+    - q: Are business and economics the same subject?
+      a: No. They overlap in places, but each has its own qualification and assessment, and we support them separately.
+
+- id: economics
+  name: Economics
+  page: true
+  order: 9
+  keywords: [microeconomics, macroeconomics, diagrams, elasticity, essays]
+  lead: Mentorship that makes economic models intuitive, so students can use diagrams, data and reasoning to build convincing arguments.
+  whoFor:
+    - Students who can draw diagrams but cannot explain what they show.
+    - Students who need stronger essay structure and evaluation.
+    - Students who find data-response questions difficult.
+    - Students moving on to AS and A Level economics.
+  challenges:
+    - Memorised diagrams without understanding of the underlying model.
+    - Weak chains of reasoning in explanations.
+    - One-sided essays without evaluation.
+    - Difficulty interpreting economic data and real-world examples.
+  covers:
+    - Microeconomic and macroeconomic topics in the student's specification.
+    - Accurate, fully labelled diagrams linked to written explanation.
+    - Chains of analysis and balanced evaluation.
+    - Data-response technique and the use of real-world examples.
+    - Essay planning and timed writing.
+  foundation: Core ideas such as demand, supply and elasticity are made secure early, because later topics build directly on them.
+  examPractice:
+    - Diagram drills paired with short written explanations.
+    - Essay planning practice and timed essays with feedback.
+    - Data-response questions using unfamiliar data.
+  homework: Homework alternates between diagram practice and written answers, reviewed together at the next class.
+  faqs:
+    - q: Does economics need strong mathematics?
+      a: Basic numeracy is enough for most topics. Where calculations appear, the mentor practises them alongside the economics.
+    - q: How are essays improved?
+      a: Through planning practice, feedback on each part of the argument and gradual work under timed conditions.
+
+- id: psychology
+  name: Psychology
+  page: true
+  order: 10
+  keywords: [research methods, studies, evaluation, psychology statistics]
+  lead: Mentorship for AS and A Level psychology, focused on understanding studies and theories well enough to evaluate them.
+  whoFor:
+    - Students new to psychology at AS or A Level.
+    - Students who know the studies but struggle with evaluation.
+    - Students who find research methods and data questions difficult.
+    - Students who want a clear revision structure for a content-heavy course.
+  challenges:
+    - Describing studies without evaluating their strengths and limitations.
+    - Research methods terminology and statistics.
+    - Applying theories to unfamiliar scenarios.
+    - Organising a large amount of content for revision.
+  covers:
+    - Key approaches, theories and studies in the specification.
+    - Evaluation using methodology, ethics and real-world application.
+    - Research methods, data handling and statistics.
+    - Applying knowledge to scenario-based questions.
+    - Extended writing under timed conditions.
+  foundation: Research methods are taught early and revisited often, because they underpin evaluation across the whole course.
+  examPractice:
+    - Short-answer and extended-response practice for each topic.
+    - Evaluation frameworks practised until they become routine.
+    - Timed papers with mark-scheme review.
+  homework: Homework combines recall practice on studies with short evaluative writing, reviewed in the next class.
+  note: Psychology is offered at AS and A Level by Cambridge International and Pearson Edexcel, each with its own specification.
+  faqs:
+    - q: Can a student start psychology without studying it before?
+      a: Yes. Most students begin psychology at AS Level, and the mentor builds foundations, especially research methods, from the start.
+    - q: Which boards do you cover?
+      a: Cambridge International AS and A Level and Pearson Edexcel International Advanced Level. Mentor availability is confirmed during matching.
+
+- id: science
+  name: Science
+  page: false
+  order: 11
+  keywords: [general science, primary science]
+
+- id: bangla
+  name: Bangla
+  page: false
+  order: 12
+  keywords: [bengali, bangla language]

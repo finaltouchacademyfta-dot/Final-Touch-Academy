@@ -1,0 +1,33 @@
+# ------------------------------------------------------------------
+# Look of the whole site: colours, text sizes, corners, width and motion.
+# The Owner Portal edits this file; every value has a safe default.
+# Text sizes are percentages of the design (100 = as designed, 90 = smaller,
+# 115 = larger). Motion switches can turn any effect off for everyone.
+# ------------------------------------------------------------------
+- id: theme
+  colors:
+    background: "#080706"   # the page
+    card: "#161413"         # cards, panels and menus (lighter and darker shades are worked out from it)
+    gold: "#cda35c"         # borders, icons and highlights
+    goldLight: "#e0c08a"    # labels and lighter gold text
+    glow: "#e39a45"         # the warm light in the background
+    heading: "#f6f0e6"      # headings and strong text
+    text: "#ddd6ca"         # body text
+    muted: "#a69e91"        # secondary text
+  text:
+    all: 100
+    hero: 100
+    headings: 100
+    body: 100
+    small: 100
+  corners: 18               # card corner radius in pixels
+  width: 1200               # widest content column in pixels
+  motion:
+    enabled: true           # all movement; off shows everything still
+    openingSequence: true   # logo opening on the first homepage visit
+    smoothScroll: true      # smooth scrolling on computers
+    lightRing: true         # the moving golden ring in the hero
+    pointerRing: true       # the gold ring that follows the mouse
+    pinnedSections: true    # manifesto and journey held on screen while scrolling
+    magneticButtons: true   # buttons drawn slightly towards the mouse
+    heroAutoplay: true      # hero slides change by themselves

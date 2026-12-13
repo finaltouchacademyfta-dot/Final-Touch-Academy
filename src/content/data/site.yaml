@@ -1,0 +1,49 @@
+# ------------------------------------------------------------------
+# Final Touch Academy — site settings
+# Edit values here; every page reads from this file.
+# Lines marked CONFIRM must be checked by the academy before launch.
+# ------------------------------------------------------------------
+- id: site
+  name: Final Touch Academy
+  shortName: FTA
+  url: https://finaltouch.academy
+  portalUrl: https://my.finaltouch.academy
+  motto: Every student deserves to be understood.
+  belief: Education is an Amanah.
+  description: Personalised one to one online academic mentorship for Cambridge, Pearson Edexcel, Bangla Medium, English Version, IELTS, SAT and Spoken English.
+
+  founder:
+    name: MD Ibrahim Sami
+    title: Founder & CEO, Final Touch Academy
+    # The founder's photograph is set in leadership.yaml (one place for it).
+
+  contact:
+    # CONFIRM: taken from the academy's earlier brief. Replace if a different verified number is used.
+    whatsapp:
+      e164: "+8801805527905"
+      display: "+880 1805-527905"
+      verified: false
+    # CONFIRM: taken from the academy's earlier brief.
+    email:
+      address: finaltouchacademy@gmail.com
+      verified: false
+    office:
+      label: Administrative office
+      # CONFIRM: proposed address awaiting confirmation.
+      lines:
+        - Delta Mor, Rajashon Road
+        - Near Savar Bus Stand
+        - Savar, Dhaka, Bangladesh
+      confirmed: false
+      # Add an official Google Maps link only once the pin is verified.
+      mapUrl: null
+    # More numbers, from any country. Write each in international format with the country code
+    # (+880 Bangladesh, +966 Saudi Arabia, +971 UAE, +44 UK, +1 USA/Canada ...). The build refuses an invalid number.
+    # whatsapp: true shows a WhatsApp link for that number. Nothing is published until you add it here.
+    phones: []
+    #  - { label: "Saudi Arabia (Dammam)", e164: "+966XXXXXXXXX", whatsapp: true, verified: false }
+    # Example: "Saturday to Thursday, 10:00 to 20:00 (Bangladesh time)". Leave null until confirmed.
+    hours: null
+
+  # Add official accounts only, e.g. { label: Facebook, url: https://facebook.com/... }
+  social: []

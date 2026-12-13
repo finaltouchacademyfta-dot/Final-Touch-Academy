@@ -1,0 +1,86 @@
+# ------------------------------------------------------------------
+# Bangladesh national curriculum structure, shared by Bangla Medium and
+# English Version (the language of instruction differs, not the curriculum).
+#
+# Checked December 2026: Science, Business Studies and Humanities groups
+# are reinstated from Class 9 under the revised NCTB curriculum.
+# Re-check NCTB announcements before changing subject lists.
+# status: available | enquire
+# ------------------------------------------------------------------
+- id: primary
+  name: Primary
+  classes: Class 1–5
+  order: 1
+  summary: Reading, writing and number foundations that make later classes far easier.
+  groups:
+    - name: Core subjects
+      subjects:
+        - { name: Bangla, status: enquire }
+        - { name: English, status: enquire }
+        - { name: Mathematics, status: enquire }
+        - { name: Science, status: enquire }
+
+- id: junior-secondary
+  name: Junior Secondary
+  classes: Class 6–8
+  order: 2
+  summary: Building secure understanding before group subjects begin in Class 9.
+  groups:
+    - name: Core subjects
+      subjects:
+        - { name: Bangla, status: enquire }
+        - { name: English, status: enquire }
+        - { name: Mathematics, status: enquire }
+        - { name: Science, status: enquire }
+        - { name: ICT, status: enquire }
+
+- id: ssc
+  name: SSC
+  classes: Class 9–10
+  order: 3
+  summary: Preparation across the SSC years, including group subjects.
+  examination: SSC
+  groups:
+    - name: Common subjects
+      subjects:
+        - { name: Bangla, status: enquire }
+        - { name: English, status: enquire }
+        - { name: Mathematics, status: enquire }
+        - { name: ICT, status: enquire }
+    - name: Science group
+      subjects:
+        - { name: Physics, status: enquire }
+        - { name: Chemistry, status: enquire }
+        - { name: Biology, status: enquire }
+        - { name: Higher Mathematics, status: enquire }
+    - name: Business Studies group
+      subjects:
+        - { name: Accounting, status: enquire }
+        - { name: Finance and Banking, status: enquire }
+        - { name: Business Entrepreneurship, status: enquire }
+  note: Humanities group subjects are available on enquiry.
+
+- id: hsc
+  name: HSC
+  classes: Class 11–12
+  order: 4
+  summary: Higher secondary support for HSC, with depth in group subjects.
+  examination: HSC
+  groups:
+    - name: Common subjects
+      subjects:
+        - { name: Bangla, status: enquire }
+        - { name: English, status: enquire }
+        - { name: ICT, status: enquire }
+    - name: Science group
+      subjects:
+        - { name: Physics, status: enquire }
+        - { name: Chemistry, status: enquire }
+        - { name: Biology, status: enquire }
+        - { name: Higher Mathematics, status: enquire }
+    - name: Business Studies group
+      subjects:
+        - { name: Accounting, status: enquire }
+        - { name: "Finance, Banking and Insurance", status: enquire }
+        - { name: Business Organisation and Management, status: enquire }
+  note: Humanities group subjects are available on enquiry.

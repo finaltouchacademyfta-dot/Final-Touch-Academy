@@ -1,0 +1,20 @@
+# ------------------------------------------------------------------
+# Homepage sections, top to bottom. Reorder the lines to move a section;
+# set show: false to hide it. Every section's wording is editable by key.
+# ------------------------------------------------------------------
+- id: home
+  sections:
+    - { id: hero, show: true }
+    - { id: facts, show: true }
+    - { id: understanding, show: true }
+    - { id: manifesto, show: true }
+    - { id: marquee, show: true }
+    - { id: programmes, show: true }
+    - { id: journey, show: true }
+    - { id: founder, show: true }
+    - { id: mentors, show: true }
+    - { id: portal, show: true }
+    - { id: fees, show: true }
+    - { id: testimonials, show: true }
+    - { id: faq, show: true }
+    - { id: cta, show: true }
