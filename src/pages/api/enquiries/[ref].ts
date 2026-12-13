@@ -14,7 +14,7 @@ async function load(params: Record<string, string | undefined>, request: Request
   if (!REF.test(ref)) return { error: json(400, { ok: false, error: 'invalid_ref' }) };
   try {
     const store = await openStore(getConfig().dataDir);
-    if (!store.get(ref)) return { error: json(404, { ok: false, error: 'not_found' }) };
+    if (!(await store.get(ref))) return { error: json(404, { ok: false, error: 'not_found' }) };
     return { store, ref };
   } catch {
     return { error: json(503, { ok: false, error: 'storage_unavailable' }) };
@@ -25,7 +25,7 @@ async function load(params: Record<string, string | undefined>, request: Request
 export const GET: APIRoute = async ({ params, request }) => {
   const r = await load(params, request);
   if ('error' in r) return r.error;
-  return json(200, { ok: true, enquiry: toRecord(r.store.get(r.ref)), events: r.store.events(r.ref) });
+  return json(200, { ok: true, enquiry: toRecord(await r.store.get(r.ref)), events: await r.store.events(r.ref) });
 };
 
 /** Command Center: update stage, assignment, follow-up date or add a note. */
@@ -42,6 +42,6 @@ export const PATCH: APIRoute = async ({ params, request }) => {
   if ('note' in body) { if (typeof body.note === 'string' && body.note.length <= 2000) patch.note = body.note; else errors.note = 'Use 2,000 characters or fewer.'; }
   if (Object.keys(errors).length) return json(422, { ok: false, error: 'invalid', errors });
   const actor = typeof body.actor === 'string' ? body.actor.slice(0, 120) : 'command-center';
-  const updated = r.store.update(r.ref, patch, actor);
+  const updated = await r.store.update(r.ref, patch, actor);
   return json(200, { ok: true, enquiry: toRecord(updated) });
 };

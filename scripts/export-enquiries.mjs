@@ -18,7 +18,7 @@ const since = opt('since') ? new Date(opt('since')).toISOString() : undefined;
 const store = await openStore(getConfig().dataDir);
 const rows = [];
 for (let offset = 0; ; offset += 200) {
-  const page = store.list({ status, since, limit: 200, offset });
+  const page = await store.list({ status, since, limit: 200, offset });
   rows.push(...page);
   if (page.length < 200) break;
 }

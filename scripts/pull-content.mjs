@@ -15,8 +15,13 @@
  * live site keeps its last good version instead of going out of date silently.
  * Every document is checked again by the site's content schemas during the
  * build; an invalid document also stops the build.
+ *
+ * Photos (for example the founder's) are uploaded in the Owner Portal to the
+ * Supabase Storage bucket "website-media" and referenced in a document as
+ * /images/uploads/<file>. Each referenced photo is downloaded into
+ * public/images/uploads/ before the build; a missing photo stops the build.
  */
-import { writeFileSync, readdirSync } from 'node:fs';
+import { writeFileSync, readdirSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import YAML from 'yaml';
@@ -59,4 +64,25 @@ for (const row of rows) {
   writeFileSync(join(root, row.path), out);
   written++;
 }
-console.log(`pull-content: ${written} ${draft ? 'draft' : 'published'} document(s) written.`);
+// Photos referenced by the documents that were written.
+const PHOTO = /^\/images\/uploads\/([a-z0-9][a-z0-9._-]{0,120}\.(?:jpe?g|png|webp|avif))$/i;
+const photos = new Set();
+const collect = (x) => {
+  if (typeof x === 'string') { const m = x.match(PHOTO); if (m) photos.add(m[1]); }
+  else if (x && typeof x === 'object') Object.values(x).forEach(collect);
+};
+for (const row of rows) if (allowed.has(row.path)) collect(draft ? (row.draft ?? row.published) : row.published);
+if (photos.size) mkdirSync(join(root, 'public/images/uploads'), { recursive: true });
+for (const file of photos) {
+  const r = await fetch(`${url}/storage/v1/object/website-media/${encodeURIComponent(file)}`, {
+    headers: { apikey: key, Authorization: `Bearer ${key}` }, signal: AbortSignal.timeout(30000),
+  }).catch((e) => ({ ok: false, status: 0, statusText: e.message }));
+  const type = r.ok ? r.headers.get('content-type') ?? '' : '';
+  const bytes = r.ok ? Buffer.from(await r.arrayBuffer()) : null;
+  if (!r.ok || !type.startsWith('image/') || !bytes.length || bytes.length > 10 * 1024 * 1024) {
+    console.error(`pull-content: photo ${file} could not be downloaded (${r.status} ${type || r.statusText || ''}). Build stopped; the live site keeps its last version.`);
+    process.exit(1);
+  }
+  writeFileSync(join(root, 'public/images/uploads', file), bytes);
+}
+console.log(`pull-content: ${written} ${draft ? 'draft' : 'published'} document(s) written${photos.size ? `, ${photos.size} photo(s) downloaded` : ''}.`);

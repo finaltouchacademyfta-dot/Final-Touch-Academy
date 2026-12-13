@@ -91,52 +91,52 @@ export function initialSyncStatus(cfg) { return cfg.commandCenter.url ? 'pending
 
 /** One notification attempt for a stored enquiry. Safe to call again: a sent notification is never repeated. */
 export async function notify(store, cfg, ref) {
-  const r = store.get(ref);
+  const r = await store.get(ref);
   if (!r || !['pending', 'failed'].includes(r.notification_status)) return r?.notification_status ?? 'missing';
   let retryable = false; let lastError = null;
 
   if (cfg.whatsapp.configured) {
     const wa = await sendWhatsApp(cfg, r);
-    store.event(ref, wa.ok ? 'notification_sent' : 'notification_failed', { channel: 'whatsapp', results: wa.results.map(({ to, status, ok, text }) => ({ to, status, ok, error: ok ? undefined : text })) });
-    if (wa.ok) { store.setDelivery(ref, 'notification', { status: 'sent', attemptsDelta: 1 }); return 'sent'; }
+    await store.event(ref, wa.ok ? 'notification_sent' : 'notification_failed', { channel: 'whatsapp', results: wa.results.map(({ to, status, ok, text }) => ({ to, status, ok, error: ok ? undefined : text })) });
+    if (wa.ok) { await store.setDelivery(ref, 'notification', { status: 'sent', attemptsDelta: 1 }); return 'sent'; }
     retryable = wa.transient; lastError = `whatsapp: ${wa.results.map((x) => x.status).join(',')}`;
   }
   if (cfg.email.configured) {
     const em = await sendEmail(cfg, r);
-    store.event(ref, em.ok ? 'notification_sent' : 'notification_failed', { channel: 'email', status: em.status, error: em.ok ? undefined : em.text });
-    if (em.ok) { store.setDelivery(ref, 'notification', { status: cfg.whatsapp.configured ? 'fallback_sent' : 'sent', attemptsDelta: 1 }); return cfg.whatsapp.configured ? 'fallback_sent' : 'sent'; }
+    await store.event(ref, em.ok ? 'notification_sent' : 'notification_failed', { channel: 'email', status: em.status, error: em.ok ? undefined : em.text });
+    if (em.ok) { await store.setDelivery(ref, 'notification', { status: cfg.whatsapp.configured ? 'fallback_sent' : 'sent', attemptsDelta: 1 }); return cfg.whatsapp.configured ? 'fallback_sent' : 'sent'; }
     retryable = retryable || em.transient;
     lastError = [lastError, `email: ${em.status}`].filter(Boolean).join('; ');
   }
-  if (!cfg.whatsapp.configured && !cfg.email.configured) { store.setDelivery(ref, 'notification', { status: 'not_configured' }); return 'not_configured'; }
+  if (!cfg.whatsapp.configured && !cfg.email.configured) { await store.setDelivery(ref, 'notification', { status: 'not_configured' }); return 'not_configured'; }
 
   const attempts = r.notification_attempts + 1;
   const giveUp = !retryable || attempts >= cfg.maxAttempts;
-  store.setDelivery(ref, 'notification', { status: giveUp ? 'gave_up' : 'failed', attemptsDelta: 1, nextAt: giveUp ? null : nextAt(cfg, attempts - 1), error: lastError });
+  await store.setDelivery(ref, 'notification', { status: giveUp ? 'gave_up' : 'failed', attemptsDelta: 1, nextAt: giveUp ? null : nextAt(cfg, attempts - 1), error: lastError });
   return giveUp ? 'gave_up' : 'failed';
 }
 
 /** Deliver the enquiry to the Command Center webhook, if one is configured. */
 export async function sync(store, cfg, ref) {
-  const r = store.get(ref);
+  const r = await store.get(ref);
   const cc = cfg.commandCenter;
   if (!r || !cc.url || !['pending', 'failed'].includes(r.sync_status)) return r?.sync_status ?? 'missing';
   const body = JSON.stringify({ event: 'enquiry.created', sentAt: new Date().toISOString(), enquiry: toRecord(r) });
   const headers = { 'X-FTA-Event': 'enquiry.created', 'Idempotency-Key': r.ref };
   if (cc.secret) headers['X-FTA-Signature'] = `sha256=${createHmac('sha256', cc.secret).update(body).digest('hex')}`;
   const res = await post(cc.url, body, headers);
-  store.event(ref, res.ok ? 'sync_sent' : 'sync_failed', { status: res.status, error: res.ok ? undefined : res.text });
-  if (res.ok) { store.setDelivery(ref, 'sync', { status: 'sent', attemptsDelta: 1 }); return 'sent'; }
+  await store.event(ref, res.ok ? 'sync_sent' : 'sync_failed', { status: res.status, error: res.ok ? undefined : res.text });
+  if (res.ok) { await store.setDelivery(ref, 'sync', { status: 'sent', attemptsDelta: 1 }); return 'sent'; }
   const attempts = r.sync_attempts + 1;
   const giveUp = !transient(res.status) || attempts >= cfg.maxAttempts;
-  store.setDelivery(ref, 'sync', { status: giveUp ? 'gave_up' : 'failed', attemptsDelta: 1, nextAt: giveUp ? null : nextAt(cfg, attempts - 1), error: `${res.status} ${res.text}`.slice(0, 300) });
+  await store.setDelivery(ref, 'sync', { status: giveUp ? 'gave_up' : 'failed', attemptsDelta: 1, nextAt: giveUp ? null : nextAt(cfg, attempts - 1), error: `${res.status} ${res.text}`.slice(0, 300) });
   return giveUp ? 'gave_up' : 'failed';
 }
 
 /** Process everything that is due. Used by the in-process timer and by `npm run notifications:retry`. */
 export async function processDue(store, cfg) {
   const out = { notifications: 0, syncs: 0 };
-  for (const r of store.due('notification', Date.now(), cfg.maxAttempts)) { await notify(store, cfg, r.ref); out.notifications++; }
-  for (const r of store.due('sync', Date.now(), cfg.maxAttempts)) { await sync(store, cfg, r.ref); out.syncs++; }
+  for (const r of await store.due('notification', Date.now(), cfg.maxAttempts)) { await notify(store, cfg, r.ref); out.notifications++; }
+  for (const r of await store.due('sync', Date.now(), cfg.maxAttempts)) { await sync(store, cfg, r.ref); out.syncs++; }
   return out;
 }

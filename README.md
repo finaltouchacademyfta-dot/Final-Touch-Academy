@@ -59,7 +59,19 @@ What visitors see depends on what is configured:
 | Stored, notification failed (will retry) | Reference number, a WhatsApp follow-up option, automatic retries in the background |
 | Storage unavailable | No confirmation. “We couldn't save your enquiry online”, the form keeps their input, and **Continue on WhatsApp** opens a prefilled message they must send themselves |
 
-## Deployment
+## Deploying on Netlify (chosen host)
+
+`netlify.toml` holds the build settings. On Netlify the pages are served from its CDN, the booking forms and `/api` routes run as Netlify Functions, enquiries are kept in Netlify Blobs (no database to set up), and a scheduled function retries notifications every 10 minutes.
+
+1. Netlify: **Add new site → Import an existing project → GitHub**, choose `finaltouchacademyfta-dot/Final-Touch-Academy` and the `main` branch. The build command and publish folder come from `netlify.toml`.
+2. **Site configuration → Environment variables**. Required: `FORM_SECRET`, a long random value (40 or more characters) that never changes; without it the forms cannot be submitted reliably, because each function instance would make its own. Optional, when ready: `ENQUIRY_API_TOKEN` and the Command Center webhook, WhatsApp and email variables from `.env.example`, and `SITE_CONTENT_URL` / `SITE_CONTENT_KEY` for Owner Portal publishing.
+3. **Deploy**, then open the `*.netlify.app` address and send a test enquiry.
+4. **Domain management → Add a domain**: `finaltouch.academy` (and `www`), then follow Netlify's DNS instructions at the domain registrar. HTTPS is issued automatically. `my.finaltouch.academy` (the Command Centre) is unaffected.
+5. For Owner Portal publishing later: **Site configuration → Build hooks** creates the URL the portal calls on Publish.
+
+Enquiries on Netlify are listed through the Command Center API (`/api/enquiries/`, with `ENQUIRY_API_TOKEN`). To export them as CSV from a computer, set `FTA_STORE=blobs`, `NETLIFY_SITE_ID` and `NETLIFY_AUTH_TOKEN`, then run `npm run enquiries:export`.
+
+## Deploying on a Node server (alternative)
 
 1. `npm ci && npm run build`
 2. Set the environment variables, then run `npm start` under a process manager (systemd, PM2) or a platform that runs Node (for example Railway, Render or a VPS). Mount persistent storage at `DATA_DIR` and back it up.

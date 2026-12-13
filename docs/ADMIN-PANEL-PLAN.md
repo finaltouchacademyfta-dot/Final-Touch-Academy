@@ -35,7 +35,11 @@ alter table website_document_versions enable row level security;  -- no policies
 
 YAML documents are stored as JSON (a list with one object for single-entry collections such as `site`, `theme`, `home`, `pricing`; a list of entries for the others), exactly as `content-catalog.json` shows them.
 
-## Build variables (website host, never in browser code)
+## Hosting
+
+The website is hosted on Netlify (decided 13 December). Enquiries are stored in Netlify Blobs by the site itself and delivered to the Owner Portal by the signed webhook; the portal can also read them with `ENQUIRY_API_TOKEN`. Publishing calls a Netlify build hook.
+
+## Build variables (Netlify site settings, never in browser code)
 
 | Variable | Meaning |
 | --- | --- |
@@ -51,6 +55,6 @@ If the variables are set and the read fails, the build stops and the live site k
 2. `api.mjs` actions: list, get, saveDraft, preview (staging build hook), publish (copy draft to published, version + 1, history row, production build hook), history, restore. Owner only; Admin only with an explicit permission. Teachers, mentors, students and other staff: no access, enforced on the server and by RLS.
 3. Editor: wording grouped by page and section with search; colour pickers and sliders for the theme; drag to reorder homepage sections; forms for fees and currencies, numbers (country picker, stored as E.164), programmes, subjects, FAQs and mentors.
 4. Validation before save: hex colours, dials 70–140, E.164 numbers, `{placeholders}` kept.
-5. Photo uploads to Supabase Storage, downloaded by `pull-content` (to add).
+5. Photo uploads (for example the founder's) to the Supabase Storage bucket `website-media`; the document then holds `/images/uploads/<file>`. The website side is done: `pull-content` downloads every referenced photo before the build (images only, up to 10 MB; a missing photo stops the build).
 6. `/api/website-enquiry`: verify the website's HMAC signature (`COMMAND_CENTER_WEBHOOK_SECRET`) and store each enquiry as a `lead` record (docs/ENQUIRY-API.md).
 7. AI agent may write drafts, never publish. Audit log for every change.

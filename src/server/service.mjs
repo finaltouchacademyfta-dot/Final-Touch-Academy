@@ -11,7 +11,8 @@ import { notify, sync, processDue, initialNotificationStatus, initialSyncStatus 
 
 let loopStarted = false;
 function startRetryLoop(store, cfg) {
-  if (loopStarted || process.env.DISABLE_RETRY_LOOP === 'true') return;
+  // A long-running Node server retries every minute; on Netlify a scheduled function does it (netlify/functions/retry-notifications.mjs).
+  if (loopStarted || store.driver !== 'sqlite' || process.env.DISABLE_RETRY_LOOP === 'true') return;
   loopStarted = true;
   const t = setInterval(() => { processDue(store, cfg).catch((e) => console.error('[fta] retry loop', e)); }, 60_000);
   t.unref?.();
@@ -47,18 +48,22 @@ export async function submitEnquiry(raw, { address, ctx }) {
   const { ok, value, errors } = validateEnquiry(raw, ctx);
   if (!ok) return { status: 422, body: { ok: false, error: 'invalid', errors } };
 
-  const limited = rateLimit(hashAddress(cfg.formSecret, address), cfg.rateLimit);
-  if (!limited.ok) return { status: 429, body: { ok: false, error: 'rate_limited', retryAfter: limited.retryAfter } };
-
   let store;
   try { store = await openStore(cfg.dataDir); } catch (e) {
     console.error('[fta] storage unavailable', e?.message ?? e);
     return { status: 503, body: { ok: false, error: 'storage_unavailable' } };
   }
 
+  // On Netlify the limit is kept in the store, so it holds across every server instance.
+  const addressKey = hashAddress(cfg.formSecret, address);
+  let limited = { ok: true };
+  try { limited = store.rateHit ? await store.rateHit(addressKey, cfg.rateLimit) : rateLimit(addressKey, cfg.rateLimit); }
+  catch (e) { console.error('[fta] rate limit unavailable', e?.message ?? e); }
+  if (!limited.ok) return { status: 429, body: { ok: false, error: 'rate_limited', retryAfter: limited.retryAfter } };
+
   let result;
   try {
-    result = store.create(value, { idempotencyKey: key, consentText: CONSENT_TEXT, notificationStatus: initialNotificationStatus(cfg), syncStatus: initialSyncStatus(cfg) });
+    result = await store.create(value, { idempotencyKey: key, consentText: CONSENT_TEXT, notificationStatus: initialNotificationStatus(cfg), syncStatus: initialSyncStatus(cfg) });
   } catch (e) {
     console.error('[fta] could not save enquiry', e?.message ?? e);
     return { status: 503, body: { ok: false, error: 'storage_unavailable' } };
@@ -69,7 +74,9 @@ export async function submitEnquiry(raw, { address, ctx }) {
   let notification = enquiry.notification_status;
   if (!duplicate) {
     try { notification = await notify(store, cfg, enquiry.ref); } catch (e) { console.error('[fta] notify', e); notification = 'failed'; }
-    sync(store, cfg, enquiry.ref).catch((e) => console.error('[fta] sync', e));
+    const syncing = sync(store, cfg, enquiry.ref).catch((e) => console.error('[fta] sync', e));
+    // A serverless function may stop once it answers, so there the delivery finishes first.
+    if (store.driver !== 'sqlite') await syncing;
   }
   return { status: duplicate ? 200 : 201, body: { ok: true, ref: enquiry.ref, duplicate, notification } };
 }

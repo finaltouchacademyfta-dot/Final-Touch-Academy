@@ -18,7 +18,7 @@ export const GET: APIRoute = async ({ request, url }) => {
   const offset = Number(url.searchParams.get('offset') ?? 0) || 0;
   try {
     const store = await openStore(getConfig().dataDir);
-    return json(200, { ok: true, enquiries: store.list({ status, since: since ? new Date(since).toISOString() : undefined, limit, offset }).map(toRecord) });
+    return json(200, { ok: true, enquiries: (await store.list({ status, since: since ? new Date(since).toISOString() : undefined, limit, offset })).map(toRecord) });
   } catch {
     return json(503, { ok: false, error: 'storage_unavailable' });
   }

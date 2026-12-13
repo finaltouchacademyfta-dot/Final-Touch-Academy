@@ -1,0 +1,23 @@
+# Netlify settings for finaltouch.academy.
+# Pages are built ahead of time and served from Netlify's CDN; the booking forms
+# and /api routes run as Netlify Functions; enquiries are kept in Netlify Blobs.
+# Set the environment variables listed in README.md ("Deploying on Netlify").
+
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[functions]
+  # Scheduled retries for notifications; the site's own server code is added by the Astro adapter.
+  directory = "netlify/functions"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "SAMEORIGIN"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
