@@ -110,7 +110,7 @@ Small groups appear as open only when `formats.smallGroup` is `available` for a 
 
 ### Owner Portal publishing
 
-The Owner Portal (my.finaltouch.academy) will edit these same documents. Set `SITE_CONTENT_URL` and `SITE_CONTENT_KEY` in the host's build settings and every build first pulls the published documents (`SITE_CONTENT_MODE=draft` for a staging copy showing drafts). If the read fails the build stops, so the live site keeps its last version; invalid content stops the build too. See `docs/ADMIN-PANEL-PLAN.md`.
+The Owner Portal's Website page (my.finaltouch.academy/website/) edits these same files, including photos and the policy pages. In Netlify set `SITE_CONTENT_URL=https://my.finaltouch.academy/api/website-content` and `SITE_CONTENT_KEY` (the portal's `WEBSITE_CONTENT_TOKEN`); every build then first pulls the published files and photos (`SITE_CONTENT_MODE=draft` for a staging copy showing drafts). If the read fails, a used photo is missing or the content is invalid, the build stops and the live site keeps its last version. When this site's code adds wording keys or content files, run `npm run portal-seed` and copy `portal-seed.json` to the portal repository as `server/website-seed.json`. See `docs/ADMIN-PANEL-PLAN.md`.
 
 ## Project structure
 

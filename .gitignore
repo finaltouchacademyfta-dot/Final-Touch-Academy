@@ -11,3 +11,4 @@ preview/
 content-catalog.json
 .netlify/
 public/images/uploads/
+portal-seed.json

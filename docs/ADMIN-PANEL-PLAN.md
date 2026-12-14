@@ -1,60 +1,35 @@
-# Owner Portal: website module (plan)
+# Owner Portal: Website page
 
-The full plan for the academy, in Bengali with a diagram, is the doc “FTA ওয়েবসাইট: Owner Portal অ্যাডমিন প্যানেলের পরিকল্পনা”. This file is the developer summary.
+Built 13 December 2026 in the Command Centre repository (`finaltouchacademyfta-dot/fta-command`, pull request #29). This file is the website-side summary; the full plan for the academy, in Bengali with a diagram, is the doc "FTA ওয়েবসাইট: Owner Portal অ্যাডমিন প্যানেলের পরিকল্পনা".
 
-## What the website already provides
+## How it fits together
 
-| Piece | Where | Notes |
+| Piece | Where | What it does |
 | --- | --- | --- |
-| Every piece of wording behind a key | `src/content/copy.json` (overrides), `t(key, default)` in components | Empty `copy.json` = the current wording. `{name}`-style placeholders insert live values |
-| Theme | `src/content/data/theme.yaml` | 8 colours (hex), text dials 70–140 (%), corners, width, 8 motion switches; validated by `src/content.config.ts` |
-| Homepage layout | `src/content/data/home.yaml` | Section ids in order, `show: false` hides one |
-| All other content | `src/content/data/*.yaml` | Programmes, subjects, levels, FAQs, mentors, founder, testimonials, fees, contact numbers |
-| Catalog | `npm run catalog` → `content-catalog.json` | Every key with its default and current value, grouped by component or page; theme, home and every data document with current content |
-| Publishing bridge | `scripts/pull-content.mjs`, run by `npm run build` | Reads Supabase before the build; writes only known paths |
+| Website page | my.finaltouch.academy/website/ (`public/website/` in the portal) | Edit every file listed below, save drafts, publish, history, restore. Same Gmail sign-in as the portal |
+| Access | `public/vendor/fta-policy.js` `canWeb` | Owner always; Admins unless the Owner limits or switches them off in Roles & Permissions ("Website · finaltouch.academy": view, edit, approve = publish); every other role refused by the server |
+| Storage | portal `records` table: collection `web` (one per file: draft, published, version, photos) and `webv` (every published version) | No new tables; never sent through the app's pull/push |
+| Actions | portal `server/website.mjs` via `/api` | `webLoad`, `webSave` (refuses stale copies), `webPublish`, `webHistory`, `webRestore`, `webDiscard`; every change in the audit trail |
+| Rebuild | `WEBSITE_BUILD_HOOK` (portal) | Publishing calls the website's Netlify build hook |
+| Content for the build | portal `/api/website-content` with `WEBSITE_CONTENT_TOKEN` | Published files (or drafts with `?mode=draft`) and short-lived links to the photos they use |
+| Pull step | this repository, `scripts/pull-content.mjs` (runs before every `npm run build`) | Writes only known files (`src/content/copy.json`, `src/content/data/*.yaml`, `src/content/pages/*.md`), downloads referenced photos into `public/images/uploads/`; a read failure, a missing photo or invalid content stops the build, so the live site keeps its last version |
+| Starting content | `npm run portal-seed` here → `portal-seed.json` → portal `server/website-seed.json` | Every editable file with its current content, and the 413 wording keys with their default text |
 
-## Database (Supabase, same project as the Command Centre)
+## Editable files
 
-```sql
-create table website_documents (
-  path text primary key,            -- 'src/content/copy.json' or 'src/content/data/<name>.yaml'
-  draft jsonb, published jsonb,
-  version int not null default 0,
-  updated_by uuid, updated_at timestamptz,
-  published_by uuid, published_at timestamptz
-);
-create table website_document_versions (
-  id bigserial primary key,
-  path text not null references website_documents(path),
-  version int not null, content jsonb not null,
-  published_by uuid, published_at timestamptz not null default now(), note text
-);
-alter table website_documents enable row level security;
-alter table website_document_versions enable row level security;  -- no policies: server only
-```
+All wording (`copy.json`), theme (colours, text sizes, corners, width, motion switches), homepage sections, fees and currencies, site and contact details (numbers from any country), founder (photo upload, description, profile, quote), founder message, programmes, subjects, English-medium levels, Bangla Medium and English Version, FAQs, approach, mentors, testimonials, class and payment policies, privacy policy, terms.
 
-YAML documents are stored as JSON (a list with one object for single-entry collections such as `site`, `theme`, `home`, `pricing`; a list of entries for the others), exactly as `content-catalog.json` shows them.
+## Setup (once)
 
-## Hosting
+1. Website's Netlify project → Build & deploy → Build hooks → add one (branch `main`).
+2. Portal's Netlify project: `WEBSITE_BUILD_HOOK` = that URL; `WEBSITE_CONTENT_TOKEN` = a random secret of 40 or more characters. Trigger a deploy.
+3. Website's Netlify project: `SITE_CONTENT_URL` = `https://my.finaltouch.academy/api/website-content`; `SITE_CONTENT_KEY` = the same secret. Trigger a deploy.
 
-The website is hosted on Netlify (decided 13 December). Enquiries are stored in Netlify Blobs by the site itself and delivered to the Owner Portal by the signed webhook; the portal can also read them with `ENQUIRY_API_TOKEN`. Publishing calls a Netlify build hook.
+## When this site's code changes
 
-## Build variables (Netlify site settings, never in browser code)
+If new wording keys or content files are added, run `npm run portal-seed` and copy `portal-seed.json` into the portal repository as `server/website-seed.json`, so the Website page lists them.
 
-| Variable | Meaning |
-| --- | --- |
-| `SITE_CONTENT_URL` | Supabase project URL |
-| `SITE_CONTENT_KEY` | A server-side key that can read `path, draft, published, version` (a restricted role is best) |
-| `SITE_CONTENT_MODE` | `published` (live, default) or `draft` (staging preview) |
+## Still to do
 
-If the variables are set and the read fails, the build stops and the live site keeps its last version. Invalid content also stops the build (schema validation).
-
-## Owner Portal work
-
-1. Tables above; seed them from `content-catalog.json`.
-2. `api.mjs` actions: list, get, saveDraft, preview (staging build hook), publish (copy draft to published, version + 1, history row, production build hook), history, restore. Owner only; Admin only with an explicit permission. Teachers, mentors, students and other staff: no access, enforced on the server and by RLS.
-3. Editor: wording grouped by page and section with search; colour pickers and sliders for the theme; drag to reorder homepage sections; forms for fees and currencies, numbers (country picker, stored as E.164), programmes, subjects, FAQs and mentors.
-4. Validation before save: hex colours, dials 70–140, E.164 numbers, `{placeholders}` kept.
-5. Photo uploads (for example the founder's) to the Supabase Storage bucket `website-media`; the document then holds `/images/uploads/<file>`. The website side is done: `pull-content` downloads every referenced photo before the build (images only, up to 10 MB; a missing photo stops the build).
-6. `/api/website-enquiry`: verify the website's HMAC signature (`COMMAND_CENTER_WEBHOOK_SECRET`) and store each enquiry as a `lead` record (docs/ENQUIRY-API.md).
-7. AI agent may write drafts, never publish. Audit log for every change.
+- Enquiries from the website into the portal (`/api/website-enquiry` receiving the signed webhook described in docs/ENQUIRY-API.md).
+- Optional staging copy of the website built from drafts (`SITE_CONTENT_MODE=draft`) for a live preview before publishing.
