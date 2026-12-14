@@ -16,7 +16,8 @@
     "catalog": "node ./scripts/content-catalog.mjs",
     "pull-content": "node ./scripts/pull-content.mjs",
     "notifications:retry": "node ./scripts/retry-notifications.mjs",
-    "enquiries:export": "node ./scripts/export-enquiries.mjs"
+    "enquiries:export": "node ./scripts/export-enquiries.mjs",
+    "portal-seed": "node ./scripts/portal-seed.mjs"
   },
   "dependencies": {
     "@astrojs/netlify": "^8.2.15",
